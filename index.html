@@ -9,6 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="KenKen">
 <meta name="theme-color" content="#171B22">
 <title>KenKen</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="KenKen">
+<meta property="og:description" content="Drop blocks, clear lines, keep the combo alive.">
+<meta property="og:image" content="https://aidan-eagle.github.io/Block-Blast-Clone/icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@500..800&display=swap');
 
@@ -38,7 +43,11 @@ body.light{
 html{height:100%;overscroll-behavior:none;}
 body{
   height:100%;display:flex;justify-content:center;align-items:center;overflow:hidden;
-  background:var(--bg);color:var(--text);font-family:var(--font-ui);
+  color:var(--text);font-family:var(--font-ui);
+  background:
+    radial-gradient(110% 55% at 50% -8%,color-mix(in srgb,var(--accent) 46%,transparent),transparent),
+    radial-gradient(90% 45% at 50% 108%,color-mix(in srgb,var(--c7,#ff6eb4) 34%,transparent),transparent),
+    var(--bg);
   touch-action:manipulation;transition:background .3s,color .3s;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
 }
@@ -48,23 +57,22 @@ body{
 
 /* Header */
 .topbar{display:flex;align-items:center;justify-content:space-between;}
-.brand{display:flex;align-items:center;gap:10px;}
-.brand-mark{display:grid;grid-template-columns:repeat(2,10px);gap:2px;}
-.brand-mark i{display:block;width:10px;height:10px;border-radius:3px;}
-.brand-mark i:nth-child(1){background:#FF6B6B;}
-.brand-mark i:nth-child(2){background:#FFD93D;}
-.brand-mark i:nth-child(3){background:#4D96FF;}
-.brand-mark i:nth-child(4){box-shadow:inset 0 0 0 1.5px var(--line2);}
-.brand-name{font-family:var(--font-display);font-weight:800;font-size:1.2rem;letter-spacing:-.02em;white-space:nowrap;}
 .actions{display:flex;gap:8px;}
 .icon-btn{
-  width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);
-  display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .12s,color .15s,border-color .15s;
+  position:relative;width:42px;height:40px;border-radius:13px;border:0;cursor:pointer;display:grid;place-items:center;
+  background:linear-gradient(rgba(255,255,255,.26),transparent 60%),var(--b);color:var(--k);
+  box-shadow:0 5px 0 var(--d);transition:transform .09s,box-shadow .09s;
 }
-.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-.icon-btn:active{transform:scale(.93);}
-.icon-btn.armed{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
-@media (hover:hover){.icon-btn:hover{background:var(--surface2);}.icon-btn.armed:hover{background:var(--accent);}}
+#shop-btn{--b:var(--c1);--d:var(--d1);--k:var(--k1);}
+#settings-btn{--b:var(--c3);--d:var(--d3);--k:var(--k3);}
+#restart-btn{--b:var(--c7);--d:var(--d7);--k:var(--k7);}
+.icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;}
+.icon-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--d);}
+.icon-btn.armed{animation:wiggle .35s ease-in-out infinite;}
+.icon-btn.can-buy::after{content:'';position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--bad);}
+.icon-btn.can-buy svg{animation:wiggle .5s ease-in-out 3s 2;}
+@keyframes wiggle{0%,100%{transform:rotate(0);}25%{transform:rotate(-9deg);}75%{transform:rotate(9deg);}}
+@media (hover:hover){.icon-btn:hover{filter:brightness(1.08);}}
 
 /* Score */
 .hud{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;}
@@ -92,7 +100,7 @@ canvas#board{display:block;width:100%;height:auto;border-radius:11px;border:1px 
 @media (hover:hover){.piece-slot:hover:not(.used):not(.selected){border-color:var(--line2);}}
 
 /* Piece being dragged */
-#floating-piece{position:fixed;z-index:200;pointer-events:none;opacity:0;transform:translate(-50%,-50%);transition:opacity .12s;touch-action:none;}
+#floating-piece{left:0;top:0;will-change:transform;position:fixed;z-index:200;pointer-events:none;opacity:0;transform:translate(-50%,-50%);transition:opacity .12s;touch-action:none;}
 #floating-piece.active{opacity:1;}
 #floating-piece canvas{display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));}
 
@@ -103,7 +111,8 @@ canvas#board{display:block;width:100%;height:auto;border-radius:11px;border:1px 
 }
 .btn:active{transform:scale(.98);}
 .btn:disabled{opacity:.45;cursor:not-allowed;}
-.btn.primary{background:var(--text);color:var(--bg);}
+.btn.primary{background:linear-gradient(rgba(255,255,255,.2),transparent 60%),var(--accent);color:var(--accent-ink);box-shadow:0 5px 0 var(--accent-dark);margin-bottom:5px;}
+.btn.primary:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-dark);}
 .btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line);}
 @media (hover:hover){.btn.primary:hover:not(:disabled){filter:brightness(.92);}.btn.secondary:hover{background:var(--line);}}
 .stack{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
@@ -219,8 +228,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .overlay-card{transition:none;}
 }
 
-/* Short screens: the board narrows, so the header tightens with it */
-@media (max-height:620px){.brand-name{font-size:1.02rem;}.brand{gap:8px;}.actions{gap:4px;}.icon-btn{width:40px;height:40px;}}
+
 
 .theme-card{font:inherit;color:inherit;display:block;width:100%;}
 .theme-price.is-owned{color:var(--text2);}
@@ -257,23 +265,92 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .piece-slot canvas{transition:transform .15s,opacity .2s;}
 .piece-slot.selected canvas{opacity:.25;}
 .piece-slot.nofit canvas{opacity:.3;}
-.piece-slot.deal canvas{animation:deal .42s cubic-bezier(.2,1.5,.4,1) both;}
-.piece-slot.deal:nth-child(2) canvas{animation-delay:.06s;}
-.piece-slot.deal:nth-child(3) canvas{animation-delay:.12s;}
+.piece-slot.deal:nth-child(n) canvas{animation:deal .42s cubic-bezier(.2,1.5,.4,1) backwards,bob 2.6s ease-in-out .5s infinite;}
+.piece-slot.deal:nth-child(2) canvas{animation-delay:.06s,.7s;}
+.piece-slot.deal:nth-child(3) canvas{animation-delay:.12s,.9s;}
 @keyframes deal{from{transform:translateY(26px) scale(.4);opacity:0;}}
 @media (max-height:620px){.combo{height:24px;}.combo-track{height:16px;}.combo-hint{font-size:.66rem;}.combo.active .combo-num{font-size:1.35rem;}}
 @media (prefers-reduced-motion:reduce){.callout{animation:toastFade 1.05s forwards;}.piece-slot.deal canvas,.combo.low .combo-track,.combo.lost{animation:none;}}
 @keyframes toastFade{0%,100%{opacity:0;}20%,75%{opacity:1;}}
+
+/* Logo: six blocks */
+.topbar{container-type:inline-size;padding-bottom:5px;}
+.logo{display:flex;gap:2px;cursor:pointer;font-size:min(30px,7.4cqw);}
+.tile{
+  display:grid;place-items:center;width:1em;height:1.08em;border-radius:.28em;
+  background:linear-gradient(rgba(255,255,255,.34),transparent 55%),var(--b);color:var(--k);
+  box-shadow:0 .14em 0 var(--d);rotate:var(--r);translate:0 var(--y);
+}
+.tile b{font-family:var(--font-display);font-weight:800;font-size:.86em;line-height:1;letter-spacing:0;}
+.tile:nth-child(1){--b:var(--c0);--d:var(--d0);--k:var(--k0);--r:-6deg;--y:1px;width:1.1em;height:1.2em;}
+.tile:nth-child(2){--b:var(--c5);--d:var(--d5);--k:var(--k5);--r:4deg;--y:3px;}
+.tile:nth-child(3){--b:var(--c1);--d:var(--d1);--k:var(--k1);--r:-3deg;--y:2px;}
+.tile:nth-child(4){--b:var(--c2);--d:var(--d2);--k:var(--k2);--r:5deg;--y:0px;width:1.1em;height:1.2em;}
+.tile:nth-child(5){--b:var(--c3);--d:var(--d3);--k:var(--k3);--r:-4deg;--y:3px;}
+.tile:nth-child(6){--b:var(--c4);--d:var(--d4);--k:var(--k4);--r:5deg;--y:1px;}
+.tile{animation:tileIdle 3.6s ease-in-out calc(var(--i)*.18s) infinite;}
+.logo.wave .tile{animation:tileHop .62s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*.055s) both;}
+@keyframes tileIdle{0%,78%,100%{transform:none;}86%{transform:translateY(-4px) scale(1.02,1.04);}93%{transform:translateY(0) scale(1.06,.94);}}
+@keyframes tileHop{0%{transform:none;}35%{transform:translateY(-13px) rotate(10deg) scale(.96,1.1);}72%{transform:translateY(0) scale(1.14,.86);}100%{transform:none;}}
+
+/* Ken stands on the combo bar */
+.hud{position:relative;}
+.ken{position:absolute;right:6px;bottom:-19px;z-index:2;width:50px;height:53px;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;}
+.ken svg{width:100%;height:100%;overflow:visible;display:block;}
+.ken-legs{fill:var(--accent-dark);}
+.ken-side{fill:var(--accent-dark);}.ken-face{fill:var(--accent);}.ken-shine{fill:rgba(255,255,255,.5);}
+.ken-eyes>circle{fill:#fff;}.ken-pupils circle{fill:#141A24;}
+.ken-mouth,.ken-eyes-happy,.ken-eyes-out{fill:none;stroke:#141A24;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;}
+.ken-grin{fill:#7A1F33;stroke:#141A24;stroke-width:3;stroke-linejoin:round;}.ken-oh{fill:#141A24;}
+.ken-mouth,.ken-grin,.ken-oh,.ken-eyes-happy,.ken-eyes-out{display:none;}
+.ken[data-mood=idle] .m-idle,.ken[data-mood=focus] .ken-oh,.ken[data-mood=worry] .m-worry,.ken[data-mood=out] .m-worry,
+.ken[data-mood=happy] .ken-grin,.ken[data-mood=happy] .ken-eyes-happy,.ken[data-mood=out] .ken-eyes-out{display:inline;}
+.ken[data-mood=happy] .ken-eyes,.ken[data-mood=out] .ken-eyes{display:none;}
+.ken-eyes{transform-origin:32px 26px;animation:blink 4.3s infinite;}
+@keyframes blink{0%,94%,100%{transform:scaleY(1);}97%{transform:scaleY(.08);}}
+.ken-body{transform-origin:32px 60px;animation:breathe 2.2s ease-in-out infinite;}
+@keyframes breathe{50%{transform:scale(1.035,.96);}}
+.ken[data-mood=worry] .ken-body{animation:tremble .18s linear infinite;}
+@keyframes tremble{0%,100%{transform:translateX(-1px);}50%{transform:translateX(1px);}}
+.ken.dance .ken-body{animation:dance .5s ease-in-out infinite alternate;}
+@keyframes dance{from{transform:rotate(-9deg) scale(1.03,.95);}to{transform:rotate(9deg) scale(.97,1.05);}}
+.ken[data-mood=out] .ken-body{animation:none;transform:scale(1.12,.8);}
+.ken.hop{animation:hop .55s ease-out;}.ken.nod{animation:nod .25s ease-out;}.ken.flip{animation:flip .75s cubic-bezier(.3,.6,.4,1);}
+@keyframes hop{0%{transform:scale(1.15,.8);}40%{transform:translateY(-24px) scale(.92,1.1);}80%{transform:scale(1.14,.84);}100%{transform:none;}}
+@keyframes nod{50%{transform:scale(1.1,.88);}}
+@keyframes flip{0%{transform:scale(1.15,.8);}45%{transform:translateY(-36px) rotate(190deg);}80%{transform:rotate(360deg) scale(1.15,.82);}100%{transform:rotate(360deg);}}
+
+/* His speech bubble */
+.compliment-toast{animation-duration:2.1s;transition:opacity .15s;}
+.compliment-toast::after{content:'';position:absolute;right:26px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--text);}
+.compliment-toast{left:auto;right:max(24px,calc(50vw - var(--bsize)/2 + 8px));translate:0;transform-origin:88% 0;animation-name:bubble;}
+@keyframes bubble{0%{opacity:0;transform:scale(.3);}12%{opacity:1;transform:scale(1.06);}18%,82%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(.9);}}
+.dragging .compliment-toast{filter:opacity(.35);}
+
+/* Livelier score, combo bar and tray */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.hud-label,.best-line{color:color-mix(in srgb,var(--text) 72%,transparent);}
+.hud-score{transform-origin:0 60%;}
+.hud-score.bump{animation:scoreBump .5s cubic-bezier(.2,1.6,.4,1);}
+@keyframes scoreBump{0%{transform:none;}30%{transform:scale(1.2) rotate(-2deg);color:var(--coin-text);}100%{transform:none;}}
+.combo-fill{transform:translateX(-100%);background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:24.3px 100%;animation:stripes .7s linear infinite;border-radius:11px;}
+@keyframes stripes{to{background-position-x:24.3px;}}
+.combo-track,.pieces-tray{background:color-mix(in srgb,var(--surface) 82%,transparent);}
+.piece-slot canvas{animation:bob 2.6s ease-in-out infinite;}
+.piece-slot:nth-child(2) canvas{animation-delay:-.9s;}.piece-slot:nth-child(3) canvas{animation-delay:-1.8s;}
+@keyframes bob{0%,100%{transform:translateY(2px) rotate(-1.5deg);}50%{transform:translateY(-3px) rotate(1.5deg);}}
+.piece-slot.nofit canvas,.piece-slot.selected canvas{animation:none;}
+canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 14px 40px -12px color-mix(in srgb,var(--accent) 60%,transparent);}
+@media (max-height:700px){.ken{bottom:-15px;}}
+@media (max-height:620px){.ken{width:40px;height:42px;bottom:-14px;}.actions{gap:5px;}.icon-btn{width:36px;height:35px;border-radius:11px;}}
+@media (prefers-reduced-motion:reduce){.tile,.logo.wave .tile,.ken,.ken *,.piece-slot canvas,.combo-fill,.icon-btn svg{animation:none!important;}}
 </style>
 </head>
 <body class="dark">
 
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <h1 class="brand-name">KenKen</h1>
-    </div>
+    <h1 class="logo" id="logo" aria-label="KenKen"><span class="tile" style="--i:0" aria-hidden="true"><b>K</b></span><span class="tile" style="--i:1" aria-hidden="true"><b>e</b></span><span class="tile" style="--i:2" aria-hidden="true"><b>n</b></span><span class="tile" style="--i:3" aria-hidden="true"><b>K</b></span><span class="tile" style="--i:4" aria-hidden="true"><b>e</b></span><span class="tile" style="--i:5" aria-hidden="true"><b>n</b></span></h1>
     <div class="actions">
       <button class="icon-btn" id="shop-btn" aria-label="Open theme shop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12h-11l-1-12z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
@@ -296,6 +373,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       </div>
     </div>
     <div class="chip chip-coin" id="coin-chip" aria-label="Coins"><i class="coin-dot"></i><span id="coin-display">0</span></div>
+    <button class="ken" id="ken" type="button" aria-label="Ken, the block"><svg viewBox="0 0 64 68" aria-hidden="true">
+        <g class="ken-legs"><rect x="17" y="56" width="9" height="11" rx="4"/><rect x="38" y="56" width="9" height="11" rx="4"/></g>
+        <g class="ken-body">
+          <rect class="ken-side" x="4" y="6" width="56" height="54" rx="14"/>
+          <rect class="ken-face" x="4" y="4" width="56" height="50" rx="14"/>
+          <rect class="ken-shine" x="12" y="9" width="24" height="6" rx="3"/>
+          <g class="ken-eyes"><circle cx="22" cy="26" r="8.5"/><circle cx="43" cy="26" r="8.5"/>
+            <g class="ken-pupils" id="ken-pupils"><circle cx="22" cy="27" r="4.4"/><circle cx="43" cy="27" r="4.4"/></g></g>
+          <path class="ken-eyes-happy" d="M14 28q8-11 16 0M35 28q8-11 16 0"/>
+          <path class="ken-eyes-out" d="M17 21l10 10M27 21l-10 10M38 21l10 10M48 21l-10 10"/>
+          <path class="ken-mouth m-idle" d="M25 41q7.500 6 15 0"/>
+          <path class="ken-grin" d="M21 38h23q-1 13-11.500 13T21 38z"/>
+          <ellipse class="ken-oh" cx="32.500" cy="43" rx="4" ry="5"/>
+          <path class="ken-mouth m-worry" d="M24 45q4-5 8.500-1.500T41 43"/>
+        </g></svg></button>
   </section>
 
   <div class="combo" id="combo-box">
@@ -316,6 +408,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <!-- Piece being dragged -->
 <div id="floating-piece"><canvas id="fp-canvas"></canvas></div>
 
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="heat" id="heat"></div>
 <div class="particles" id="particles"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -345,6 +438,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
         <div class="toggle-track"></div>
         <div class="toggle-thumb"></div>
       </label>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Drag speed</div><div class="setting-sub">How far a piece moves with your finger</div></div>
+      <div class="vol-wrap"><input type="range" id="drag-speed" min="0" max="100" value="50" aria-label="Drag speed"></div>
     </div>
     <div class="setting-row">
       <div><div class="setting-label">Screen shake</div><div class="setting-sub">Shake when blocks land and clear</div></div>
@@ -661,6 +758,7 @@ let snapPulseT=0; // for pulsing highlight
 let animFrameId=null;
 let lastSnapCell=null;
 let shakeOn=true;
+let dragSpeed=50; // 0 follows the finger exactly, 100 is fastest
 
 const boardCanvas=document.getElementById('board');
 const ctx=boardCanvas.getContext('2d');
@@ -670,6 +768,7 @@ boardCanvas.width=BOARD_PX*DPR; boardCanvas.height=BOARD_PX*DPR;
 // On-screen rectangle of the drawing area (inside the border), in client pixels
 // Measured once with any shake removed, then reused until the layout changes
 let _board=null;
+let skySprites=null;
 function boardRect(){
   if(_board)return _board;
   const app=document.querySelector('.app'),t=app.style.transform;app.style.transform='';
@@ -698,6 +797,9 @@ function loadSave(){
   const sh=safeStore.getItem('bb_shake');
   shakeOn=sh===null?!calm:sh==='true';
   document.getElementById('shake-toggle').checked=shakeOn;
+  const ds=parseInt(safeStore.getItem('bb_drag'));
+  dragSpeed=isNaN(ds)?50:ds;
+  document.getElementById('drag-speed').value=dragSpeed;
   syncSliders();
   applyAccent();
   applyDarkMode();
@@ -709,6 +811,7 @@ function saveSave(){
   safeStore.setItem('bb_theme',equippedTheme);
   safeStore.setItem('bb_dark',isDark);
   safeStore.setItem('bb_shake',shakeOn);
+  safeStore.setItem('bb_drag',dragSpeed);
   safeStore.setItem('bb_mvol',musicVol);
   safeStore.setItem('bb_svol',sfxVol);
 }
@@ -717,6 +820,7 @@ function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
 
 // Slider fill and muted icons follow the current volumes
 function syncSliders(){
+  document.getElementById('drag-speed').style.setProperty('--v',dragSpeed+'%');
   [['music',musicVol],['sfx',sfxVol]].forEach(([k,v])=>{
     document.getElementById(k+'-vol').style.setProperty('--v',Math.round(v*100)+'%');
     document.getElementById(k+'-icon').classList.toggle('muted',v===0);
@@ -724,11 +828,13 @@ function syncSliders(){
 }
 // Buttons and highlights take their colour from the equipped theme
 function applyAccent(){
-  const c=getTheme().colors[3].fill, n=parseInt(c.slice(1),16);
-  const lum=.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255);
-  const s=document.documentElement.style;
-  s.setProperty('--accent',c);
-  s.setProperty('--accent-ink',lum>140?'#10141B':'#FFFFFF');
+  const st=document.documentElement.style,colors=getTheme().colors;
+  const ink=c=>{const n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*((n>>8)&255)+.114*(n&255)>150?'#10141B':'#FFFFFF';};
+  colors.forEach((c,i)=>{st.setProperty('--c'+i,c.fill);st.setProperty('--d'+i,c.dark);st.setProperty('--k'+i,ink(c.fill));});
+  st.setProperty('--accent',colors[3].fill);
+  st.setProperty('--accent-dark',colors[3].dark);
+  st.setProperty('--accent-ink',ink(colors[3].fill));
+  skySprites=null;
 }
 
 function applyDarkMode(){
@@ -745,6 +851,7 @@ function init(){
   score=0;shownScore=0;combo=1;comboLeft=0;sessionCoins=0;round=0;
   over=false;overAt=0;pops.clear();ghosts=[];fxParts=[];fxRings=[];fxBeams=[];trauma=0;
   clearTimeout(overTimer);
+  ripples=[];introAt=calm?-1e9:performance.now()+80;
   pieces=[null,null,null];selectedPiece=null;snapCell=null;lastSnapCell=null;
   floatingPieceEl.classList.remove('active');
   document.querySelectorAll('.callout').forEach(e=>e.remove());
@@ -761,6 +868,8 @@ function updateUI(){
   document.getElementById('coin-display').textContent=coins.toLocaleString();
   document.getElementById('combo-display').textContent=`x${combo}`;
   document.getElementById('combo-box').classList.toggle('active',combo>1);
+  // A dot on the shop button when a new theme is affordable
+  document.getElementById('shop-btn').classList.toggle('can-buy',THEMES.some(t=>!ownedThemes.includes(t.id)&&coins>=t.price));
 }
 // Restart a CSS animation on an element
 function kick(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
@@ -868,6 +977,7 @@ function placeAt(p,row,col){
   if(!clearLines(mid)){
     sfxPlace(cells.length);
     placeDust(cells,p.color.fill);
+    kick(kenEl,'nod');
     addTrauma(.16+cells.length*.022);
     buzz(8);
   }
@@ -899,6 +1009,8 @@ function clearLines(mid){
 
   sfxClear(lines,used);
   lineFx(rows,cols,mid,lines,used);
+  ripples.push({r:mid[0],c:mid[1],at:now,color:getTheme().colors[3].fill});
+  skyKick(mid,lines);cheer(lines);
   addTrauma(Math.min(1,.42+lines*.14+Math.min(.25,used*.015)));
   buzz([20,30,20+lines*15]);
   showFloats(pts,earned,mid);
@@ -910,6 +1022,7 @@ function clearLines(mid){
   if(swept||lines>2)launchConfetti();
   kick(document.getElementById('combo-box'),'bump');
   kick(document.getElementById('coin-chip'),'bump');
+  kick(scoreEl,'bump');
   return true;
 }
 
@@ -930,7 +1043,7 @@ function tickCombo(dt){
   }
   const frac=combo>1?Math.max(0,comboLeft/COMBO_MS):0;
   const box=document.getElementById('combo-box');
-  document.getElementById('combo-fill').style.transform=`scaleX(${frac})`;
+  document.getElementById('combo-fill').style.transform=`translateX(${(frac-1)*100}%)`;
   box.classList.toggle('low',frac>0&&frac<.3);
   heatEl.style.opacity=frac?Math.min(1,(combo-1)/14)*(.35+.65*frac):0;
 }
@@ -940,7 +1053,7 @@ function gameOver(){
   over=true;overAt=performance.now();
   saveSave();sfxGameOver();addTrauma(.5);
   floatingPieceEl.classList.remove('active');
-  dragging=false;selectedPiece=null;snapCell=null;renderPieceTray();
+  dragging=false;document.body.classList.remove('dragging');selectedPiece=null;snapCell=null;renderPieceTray();
   document.getElementById('final-score').textContent=score.toLocaleString();
   document.getElementById('final-coins').textContent=`+${sessionCoins.toLocaleString()}`;
   // Let the board fade out before the results come up
@@ -978,6 +1091,7 @@ const appEl=document.querySelector('.app'),heatEl=document.getElementById('heat'
 const fxCanvas=document.getElementById('fx'),fx=fxCanvas.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pops=new Map();                 // cells that were just placed, for the landing bounce
+let ripples=[],introAt=-1e9,glide=null;
 let ghosts=[],fxParts=[],fxRings=[],fxBeams=[],trauma=0,fxDirty=false;
 
 function sizeFx(){
@@ -1050,6 +1164,75 @@ function drawShake(dt,now){
   const n=(a,b)=>Math.sin(t*a)*.6+Math.sin(t*b+1.7)*.4;
   appEl.style.transform=`translate(${(n(71,113)*13*k).toFixed(2)}px,${(n(83,127)*13*k).toFixed(2)}px) rotate(${(n(59,97)*1.5*k).toFixed(3)}deg) scale(${(1+.022*k).toFixed(4)})`;
 }
+// Ken: watches the piece you are holding and reacts to how the game is going
+const kenEl=document.getElementById('ken'),pupils=document.getElementById('ken-pupils'),logoEl=document.getElementById('logo');
+let kenHappyUntil=0,kenMood='',kenLook=[0,0],kenGlance=[0,0],kenNextGlance=0;
+function cheer(lines){
+  kenHappyUntil=performance.now()+1100+lines*300;
+  kick(kenEl,lines>1?'flip':'hop');
+  kick(logoEl,'wave');
+}
+function tickKen(now){
+  const filled=grid.reduce((n,row)=>n+row.filter(Boolean).length,0);
+  const mood=over?'out':now<kenHappyUntil?'happy':dragging?'focus':
+    (filled>58||(combo>2&&comboLeft<COMBO_MS*.3))?'worry':'idle';
+  if(mood!==kenMood){kenMood=mood;kenEl.dataset.mood=mood;}
+  kenEl.classList.toggle('dance',combo>=5&&!over);
+  let to;
+  if(selectedPiece!==null){
+    const r=_ken||(_ken=kenEl.getBoundingClientRect());
+    const dx=mouseX-r.left-r.width/2,dy=mouseY-r.top-r.height/2,d=Math.hypot(dx,dy)||1;
+    to=[dx/d*4,dy/d*4];
+  }else{
+    if(now>kenNextGlance){kenNextGlance=now+900+Math.random()*2200;kenGlance=[(Math.random()-.6)*6,(Math.random()-.2)*5];}
+    to=kenGlance;
+  }
+  kenLook[0]+=(to[0]-kenLook[0])*.2;kenLook[1]+=(to[1]-kenLook[1])*.2;
+  pupils.setAttribute('transform',`translate(${kenLook[0].toFixed(2)} ${kenLook[1].toFixed(2)})`);
+}
+let _ken=null;
+addEventListener('resize',()=>{_ken=null;});
+kenEl.addEventListener('click',()=>{kenHappyUntil=performance.now()+900;kick(kenEl,'flip');playTone(620,'triangle',.09,.3);playTone(930,'triangle',.12,.3,.08);});
+logoEl.addEventListener('click',()=>{kick(logoEl,'wave');[0,4,7,12,16,19].forEach((n,i)=>playTone(440*Math.pow(2,n/12),'triangle',.12,.25,i*.06));});
+
+// Background: block shapes drifting up behind the game, scattered by every clear
+const skyCanvas=document.getElementById('sky'),sky=skyCanvas.getContext('2d');
+let skyBits=[],skyStill=false;
+function sizeSky(){
+  skyCanvas.width=innerWidth;skyCanvas.height=innerHeight;skyStill=false;
+  const n=Math.round(Math.min(26,9+innerWidth*innerHeight/42000));
+  skyBits=Array.from({length:n},(_,i)=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    z:.45+Math.random()*.75,rot:Math.random()*6.3,vr:(Math.random()-.5)*.35,k:i,vx:0,vy:0}));
+}
+addEventListener('resize',sizeSky);sizeSky();
+function skyKick(mid,lines){
+  const[x,y]=cellXY(mid[0],mid[1]);
+  for(const b of skyBits){const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||1,f=(260+lines*130)*b.z;b.vx+=dx/d*f;b.vy+=dy/d*f;}
+}
+function drawSky(dt){
+  if(document.querySelector('.overlay.show')||(calm&&skyStill&&skySprites))return;
+  if(!skySprites){
+    const picks=[[[1,1],[1,1]],[[1,1,1],[0,1,0]],[[1,0],[1,0],[1,1]],[[1,1,0],[0,1,1]],[[1,1,1]],[[1]],[[1,1],[0,1]],[[1,1,1],[1,0,0]]];
+    skySprites=picks.map((sh,i)=>{
+      const c=document.createElement('canvas'),u=26;c.width=sh[0].length*u;c.height=sh.length*u;
+      const x=c.getContext('2d');sh.forEach((row,r)=>row.forEach((v,q)=>{if(v)drawCell(x,q*u,r*u,u,getTheme().colors[i]);}));return c;});
+  }
+  skyStill=true;
+  const s=dt/1000,W=innerWidth,H=innerHeight,rush=1+Math.min(5,(combo-1)*.35);
+  sky.clearRect(0,0,W,H);
+  for(const b of skyBits){
+    b.vx*=1-2.2*s;b.vy*=1-2.2*s;
+    if(!calm){b.x+=(b.vx+Math.sin(b.rot*2)*6)*s;b.y+=(b.vy-16*b.z*rush)*s;b.rot+=(b.vr*rush+b.vx*.004)*s;}
+    if(b.y<-70){b.y=H+60;b.x=Math.random()*W;}if(b.y>H+80)b.y=-60;
+    if(b.x<-70)b.x=W+60;if(b.x>W+70)b.x=-60;
+    const im=skySprites[b.k%8];
+    sky.setTransform(b.z*Math.cos(b.rot),b.z*Math.sin(b.rot),-b.z*Math.sin(b.rot),b.z*Math.cos(b.rot),b.x,b.y);
+    sky.globalAlpha=(isDark?.2:.3)*b.z;
+    sky.drawImage(im,-im.width/2,-im.height/2);
+  }
+  sky.setTransform(1,0,0,1,0,0);sky.globalAlpha=1;
+}
+
 function callout(text,level){
   document.querySelectorAll('.callout').forEach(e=>e.remove());
   const b=boardRect(),el=document.createElement('div');
@@ -1074,6 +1257,8 @@ function renderLoop(){
   drawBoard(now);
   drawFx(dt);
   tickCombo(dt);
+  drawSky(dt);
+  tickKen(now);
   if(shownScore!==score){
     shownScore=Math.abs(score-shownScore)<1?score:shownScore+(score-shownScore)*Math.min(1,dt/110);
     if(score-shownScore<1)shownScore=score;
@@ -1099,6 +1284,7 @@ function drawBoard(now=performance.now()){
   const tint=isDark?theme.gridLine:(theme.gridLineLight||'rgba(100,100,180,.08)');
   const dead={fill:isDark?'#4A5261':'#AEB6C4',dark:isDark?'#363D49':'#8D96A6'};
   const landing=[];
+  ripples=ripples.filter(w=>now-w.at<900);
   for(let r=0;r<ROWS;r++)
     for(let c=0;c<COLS;c++){
       const v=grid[r][c],key=r*COLS+c;
@@ -1110,6 +1296,12 @@ function drawBoard(now=performance.now()){
       roundRect(ctx,c*CELL+2,r*CELL+2,CELL-4,CELL-4,8);
       ctx.fillStyle=base;ctx.fill();
       ctx.fillStyle=tint;ctx.fill();
+      for(const w of ripples){
+        const d=Math.hypot(r-w.r,c-w.c)-(now-w.at)/48,a=1-Math.abs(d)/1.6;
+        if(a>0){ctx.globalAlpha=a*.5*(1-(now-w.at)/900);ctx.fillStyle=w.color;ctx.fill();ctx.globalAlpha=1;}
+      }
+      const it=(now-introAt-(r+c)*26)/360;
+      if(it>0&&it<1&&!v)drawScaled(r,c,theme.colors[(r+c)%8],Math.sin(it*Math.PI)*.96,1,theme);
       if(v)landing.push([r,c,v,key]);
     }
   // Landing bounce with a brief flash
@@ -1151,7 +1343,9 @@ function drawBoard(now=performance.now()){
     }
     return;
   }
-  for(const[r,c]of cells)drawCell(ctx,c*CELL,r*CELL,CELL,p.color,.5+.15*pulse,theme);
+  if(!glide||glide.p!==p)glide={p,r:snapCell.row,c:snapCell.col};
+  glide.r+=(snapCell.row-glide.r)*.45;glide.c+=(snapCell.col-glide.c)*.45;
+  for(const[r,c]of cells)drawCell(ctx,(c-snapCell.col+glide.c)*CELL,(r-snapCell.row+glide.r)*CELL,CELL,p.color,.5+.15*pulse,theme);
 
   // Light up every line this drop would clear
   const covered=new Set(cells.map(([r,c])=>r*COLS+c));
@@ -1226,8 +1420,7 @@ function updateFloatingPiece(){
         if(p.shape[r][c])drawCell(fpCtx,c*cs,r*cs,cs,p.color,.95,t);
   }
 
-  floatingPieceEl.style.left=mouseX+'px';
-  floatingPieceEl.style.top=mouseY+'px';
+  floatingPieceEl.style.transform=`translate3d(${mouseX}px,${mouseY}px,0) translate(-50%,-50%)`;
   floatingPieceEl.classList.add('active');
 
   // Update snap cell
@@ -1266,11 +1459,25 @@ let lastPointerType='mouse';
 let dragging=false, dragPointer=null;
 document.addEventListener('pointerdown',e=>{lastPointerType=e.pointerType||'mouse';},true);
 
-// While dragging with a finger, hold the piece above it so it is not hidden
+// The piece floats above the finger and travels further than the finger does: a little
+// further on slow, careful moves and a lot further on quick ones.
+let dragLast=null,dragTravel=0;
 function dragLift(){ return Math.max(60,(boardRect().width/COLS)*2.2); }
-function setPointerPos(e){
-  mouseX=e.clientX;
-  mouseY=e.clientY-(e.pointerType==='mouse'?0:dragLift());
+function startDrag(e){
+  mouseX=e.clientX;mouseY=e.clientY-dragLift();
+  dragLast={x:e.clientX,y:e.clientY,t:e.timeStamp};dragTravel=0;
+}
+function moveDrag(e){
+  const dx=e.clientX-dragLast.x,dy=e.clientY-dragLast.y,dist=Math.hypot(dx,dy);
+  const speed=dist/Math.max(4,e.timeStamp-dragLast.t); // px per ms
+  const k=dragSpeed/50;
+  const gain=1+k*(.4+Math.min(.75,speed*.6));
+  dragTravel+=dist;dragLast={x:e.clientX,y:e.clientY,t:e.timeStamp};
+  const p=pieces[selectedPiece];if(!p)return;
+  // Stop at the board's edges so turning back responds at once
+  const b=boardRect(),cell=b.width/COLS,hw=p.shape[0].length*cell/2,hh=p.shape.length*cell/2;
+  mouseX=Math.max(b.left+hw,Math.min(b.right-hw,mouseX+dx*gain));
+  mouseY=Math.max(b.top+hh,Math.min(Math.max(b.bottom+cell*2.5,e.clientY),mouseY+dy*gain));
 }
 
 function tryPlace(x,y){
@@ -1294,7 +1501,9 @@ for(let i=0;i<3;i++){
     try{slot.setPointerCapture(e.pointerId);}catch(_){}
     dragging=true; dragPointer=e.pointerId;
     selectedPiece=i; snapCell=null;
-    setPointerPos(e); sfxSelect(); renderPieceTray();
+    startDrag(e); sfxSelect(); renderPieceTray(); updateFloatingPiece();
+    document.body.classList.add('dragging');
+    fpCanvas.animate([{transform:'scale(.55)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:170,easing:'ease-out'});
   });
   slot.addEventListener('click',()=>{
     if(lastPointerType!=='mouse'||over||!pieces[i])return;
@@ -1307,13 +1516,26 @@ for(let i=0;i<3;i++){
 
 document.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){mouseX=e.clientX;mouseY=e.clientY;}
-  else if(dragging&&e.pointerId===dragPointer)setPointerPos(e);
+  else if(dragging&&e.pointerId===dragPointer)moveDrag(e);
 });
 
+function flyBack(i){
+  if(calm)return;
+  const r=document.getElementById(`slot-${i}`).getBoundingClientRect();
+  const ghost=document.createElement('canvas');
+  ghost.width=fpCanvas.width;ghost.height=fpCanvas.height;
+  ghost.getContext('2d').drawImage(fpCanvas,0,0);
+  ghost.style.cssText=`position:fixed;left:0;top:0;z-index:190;pointer-events:none;width:${fpCanvas.style.width};height:${fpCanvas.style.height}`;
+  document.body.appendChild(ghost);
+  const at=(x,y,k)=>`translate(${x}px,${y}px) translate(-50%,-50%) scale(${k})`;
+  ghost.animate([{transform:at(mouseX,mouseY,1)},{transform:at(r.left+r.width/2,r.top+r.height/2,.6),opacity:.6}],{duration:190,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>ghost.remove();
+}
 function endDrag(e,drop){
   if(!dragging||e.pointerId!==dragPointer)return;
   dragging=false;
-  if(drop){setPointerPos(e);tryPlace(mouseX,mouseY);}
+  document.body.classList.remove('dragging');
+  if(drop&&dragTravel>10)tryPlace(mouseX,mouseY); // a plain tap never drops a piece
+  if(selectedPiece!==null)flyBack(selectedPiece);
   if(selectedPiece!==null){ // not placed: the piece goes back to the tray
     selectedPiece=null;snapCell=null;
     floatingPieceEl.classList.remove('active');
@@ -1412,6 +1634,7 @@ function launchConfetti(){
 // ═══════════════════════════════════════════════════════════════
 //  DARK MODE TOGGLE
 // ═══════════════════════════════════════════════════════════════
+document.getElementById('drag-speed').addEventListener('input',e=>{dragSpeed=+e.target.value;syncSliders();});
 document.getElementById('shake-toggle').addEventListener('change',e=>{
   shakeOn=e.target.checked;saveSave();
   if(shakeOn)addTrauma(.6);else{trauma=0;appEl.style.transform='';}
