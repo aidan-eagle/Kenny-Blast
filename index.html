@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KenKen">
+<meta name="apple-mobile-web-app-title" content="Kenny Blast">
 <meta name="theme-color" content="#171B22">
-<title>KenKen</title>
+<title>Kenny Blast</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-<meta property="og:title" content="KenKen">
+<meta property="og:title" content="Kenny Blast">
 <meta property="og:description" content="Drop blocks, clear lines, keep the combo alive.">
 <meta property="og:image" content="https://aidan-eagle.github.io/Block-Blast-Clone/icon.png">
 <style>
@@ -29,7 +29,7 @@
   --bsize:min(460px,calc(100vw - 32px));
 }
 @supports (height:100dvh){
-  :root{--bsize:min(460px,calc(100vw - 32px),max(260px,calc(100dvh - 350px)));}
+  :root{--bsize:min(460px,calc(100vw - 32px),max(260px,calc(100dvh - 366px)));}
 }
 body.light{
   --bg:#E9ECF2; --surface:#FFFFFF; --surface2:#F0F2F7;
@@ -275,19 +275,20 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 /* Logo: six blocks */
 .topbar{container-type:inline-size;padding-bottom:5px;}
-.logo{display:flex;gap:2px;cursor:pointer;font-size:min(30px,7.4cqw);}
+.logo{display:flex;flex-direction:column;gap:4px;cursor:pointer;font-size:min(27px,8cqw);}
 .tile{
   display:grid;place-items:center;width:1em;height:1.08em;border-radius:.28em;
   background:linear-gradient(rgba(255,255,255,.34),transparent 55%),var(--b);color:var(--k);
   box-shadow:0 .14em 0 var(--d);rotate:var(--r);translate:0 var(--y);
 }
 .tile b{font-family:var(--font-display);font-weight:800;font-size:.86em;line-height:1;letter-spacing:0;}
-.tile:nth-child(1){--b:var(--c0);--d:var(--d0);--k:var(--k0);--r:-6deg;--y:1px;width:1.1em;height:1.2em;}
-.tile:nth-child(2){--b:var(--c5);--d:var(--d5);--k:var(--k5);--r:4deg;--y:3px;}
-.tile:nth-child(3){--b:var(--c1);--d:var(--d1);--k:var(--k1);--r:-3deg;--y:2px;}
-.tile:nth-child(4){--b:var(--c2);--d:var(--d2);--k:var(--k2);--r:5deg;--y:0px;width:1.1em;height:1.2em;}
-.tile:nth-child(5){--b:var(--c3);--d:var(--d3);--k:var(--k3);--r:-4deg;--y:3px;}
-.tile:nth-child(6){--b:var(--c4);--d:var(--d4);--k:var(--k4);--r:5deg;--y:1px;}
+.logo-row{display:flex;gap:2px;}
+.logo-row:nth-child(2){margin-left:.55em;}
+.tile:nth-child(1){--r:-6deg;--y:1px;width:1.1em;height:1.16em;}
+.tile:nth-child(2){--r:4deg;--y:3px;}
+.tile:nth-child(3){--r:-3deg;--y:1px;}
+.tile:nth-child(4){--r:5deg;--y:3px;}
+.tile:nth-child(5){--r:-4deg;--y:1px;}
 .tile{animation:tileIdle 3.6s ease-in-out calc(var(--i)*.18s) infinite;}
 .logo.wave .tile{animation:tileHop .62s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*.055s) both;}
 @keyframes tileIdle{0%,78%,100%{transform:none;}86%{transform:translateY(-4px) scale(1.02,1.04);}93%{transform:translateY(0) scale(1.06,.94);}}
@@ -344,13 +345,14 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
 @media (max-height:700px){.ken{bottom:-15px;}}
 @media (max-height:620px){.ken{width:40px;height:42px;bottom:-14px;}.actions{gap:5px;}.icon-btn{width:36px;height:35px;border-radius:11px;}}
 @media (prefers-reduced-motion:reduce){.tile,.logo.wave .tile,.ken,.ken *,.piece-slot canvas,.combo-fill,.icon-btn svg{animation:none!important;}}
+@media (max-height:620px){.logo{font-size:19px;gap:3px;}.app{gap:8px;padding-block:6px;}.piece-slot{height:74px;}.pieces-tray{padding:6px;}}
 </style>
 </head>
 <body class="dark">
 
 <div class="app">
   <header class="topbar">
-    <h1 class="logo" id="logo" aria-label="KenKen"><span class="tile" style="--i:0" aria-hidden="true"><b>K</b></span><span class="tile" style="--i:1" aria-hidden="true"><b>e</b></span><span class="tile" style="--i:2" aria-hidden="true"><b>n</b></span><span class="tile" style="--i:3" aria-hidden="true"><b>K</b></span><span class="tile" style="--i:4" aria-hidden="true"><b>e</b></span><span class="tile" style="--i:5" aria-hidden="true"><b>n</b></span></h1>
+    <h1 class="logo" id="logo" aria-label="Kenny Blast"><span class="logo-row"><span class="tile" style="--i:0;--b:var(--c0);--d:var(--d0);--k:var(--k0)" aria-hidden="true"><b>K</b></span><span class="tile" style="--i:1;--b:var(--c5);--d:var(--d5);--k:var(--k5)" aria-hidden="true"><b>e</b></span><span class="tile" style="--i:2;--b:var(--c1);--d:var(--d1);--k:var(--k1)" aria-hidden="true"><b>n</b></span><span class="tile" style="--i:3;--b:var(--c2);--d:var(--d2);--k:var(--k2)" aria-hidden="true"><b>n</b></span><span class="tile" style="--i:4;--b:var(--c3);--d:var(--d3);--k:var(--k3)" aria-hidden="true"><b>y</b></span></span><span class="logo-row"><span class="tile" style="--i:2;--b:var(--c3);--d:var(--d3);--k:var(--k3)" aria-hidden="true"><b>B</b></span><span class="tile" style="--i:3;--b:var(--c4);--d:var(--d4);--k:var(--k4)" aria-hidden="true"><b>l</b></span><span class="tile" style="--i:4;--b:var(--c7);--d:var(--d7);--k:var(--k7)" aria-hidden="true"><b>a</b></span><span class="tile" style="--i:5;--b:var(--c6);--d:var(--d6);--k:var(--k6)" aria-hidden="true"><b>s</b></span><span class="tile" style="--i:6;--b:var(--c0);--d:var(--d0);--k:var(--k0)" aria-hidden="true"><b>t</b></span></span></h1>
     <div class="actions">
       <button class="icon-btn" id="shop-btn" aria-label="Open theme shop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12h-11l-1-12z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
@@ -373,7 +375,7 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
       </div>
     </div>
     <div class="chip chip-coin" id="coin-chip" aria-label="Coins"><i class="coin-dot"></i><span id="coin-display">0</span></div>
-    <button class="ken" id="ken" type="button" aria-label="Ken, the block"><svg viewBox="0 0 64 68" aria-hidden="true">
+    <button class="ken" id="ken" type="button" aria-label="Kenny, the block"><svg viewBox="0 0 64 68" aria-hidden="true">
         <g class="ken-legs"><rect x="17" y="56" width="9" height="11" rx="4"/><rect x="38" y="56" width="9" height="11" rx="4"/></g>
         <g class="ken-body">
           <rect class="ken-side" x="4" y="6" width="56" height="54" rx="14"/>
@@ -1440,7 +1442,7 @@ function renderPieceTray(){
     const cols=p.shape[0].length, rows=p.shape.length;
     // Scale cell size so the whole piece fits within SLOT_SIZE
     const pad = 2;
-    const cs = Math.min(22, Math.floor((Math.min(SLOT_SIZE, slot.clientWidth - 10) - pad * 2) / Math.max(cols, rows)));
+    const cs = Math.min(22, Math.floor((Math.min(SLOT_SIZE, slot.clientWidth - 10, slot.clientHeight - 8) - pad * 2) / Math.max(cols, rows)));
     const tw=cols*cs+pad*2, th=rows*cs+pad*2;
     pc.width=tw*DPR; pc.height=th*DPR; pc.style.width=tw+'px'; pc.style.height=th+'px';
     const pctx=pc.getContext('2d');
