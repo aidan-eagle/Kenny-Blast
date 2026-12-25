@@ -46,7 +46,7 @@ body{
   color:var(--text);font-family:var(--font-ui);
   background:
     radial-gradient(110% 55% at 50% -8%,color-mix(in srgb,var(--accent) 46%,transparent),transparent),
-    radial-gradient(90% 45% at 50% 108%,color-mix(in srgb,var(--c7,#ff6eb4) 34%,transparent),transparent),
+    radial-gradient(85% 24% at 50% 74%,color-mix(in srgb,var(--c7,#ff6eb4) 26%,transparent),transparent),
     var(--bg);
   touch-action:manipulation;transition:background .3s,color .3s;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -125,7 +125,7 @@ canvas#board{display:block;width:100%;height:auto;border-radius:11px;border:1px 
 }
 .overlay.show{opacity:1;pointer-events:all;}
 .overlay-card{
-  width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;
+  width:100%;max-width:480px;max-height:calc(100% - env(safe-area-inset-top,0px) - 12px);overflow-y:auto;
   background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;
   padding:10px 22px max(24px,env(safe-area-inset-bottom,0px));
   transform:translateY(28px);transition:transform .32s cubic-bezier(.2,.85,.25,1);
@@ -380,6 +380,31 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
 @keyframes bobCard{to{transform:translateY(-3px);}}
 #shop-overlay .sheet-head{margin-bottom:12px;}
 @media (max-height:620px){.shop-grid{max-height:38vh;}}
+
+/* Every phone: keep clear of the status bar and home bar, and blend into any strip the system leaves */
+html{background:var(--bg);}
+:root{padding:0!important;}
+body{
+  padding-top:calc(env(safe-area-inset-top,0px) + 10px);
+  padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 8px));
+}
+.app{padding-block:0;gap:calc(14px + var(--room,0px)*.09);}
+.piece-slot{height:calc(92px + var(--room,0px)*.42);}
+#sky,.heat{-webkit-mask-image:linear-gradient(#000 72%,transparent 97%);mask-image:linear-gradient(#000 72%,transparent 97%);}
+.overlay{box-shadow:0 140px 0 var(--scrim);}
+@media (max-width:640px){.overlay-card{box-shadow:0 140px 0 var(--sheet);}}
+@media (max-height:700px){.app{gap:calc(10px + var(--room,0px)*.09);}}
+@media (max-height:620px){.app{gap:8px;}.piece-slot{height:calc(74px + var(--room,0px)*.42);}}
+/* Phone on its side: board on the left, everything else on the right */
+@media (orientation:landscape) and (max-height:520px){
+  body{padding-top:calc(env(safe-area-inset-top,0px) + 8px);}
+  .app{width:auto;display:grid;grid-template-columns:var(--bsize) minmax(0,300px);grid-template-rows:auto auto auto 1fr;column-gap:20px;row-gap:8px;}
+  #board-container{display:contents;}
+  canvas#board{grid-column:1;grid-row:1/-1;width:var(--bsize);align-self:center;}
+  .topbar,.hud,.combo,.pieces-tray{grid-column:2;}
+  .pieces-tray{align-self:end;}
+  .piece-slot{height:74px;}
+}
 </style>
 </head>
 <body class="dark">
@@ -829,6 +854,7 @@ boardCanvas.width=BOARD_PX*DPR; boardCanvas.height=BOARD_PX*DPR;
 // Measured once with any shake removed, then reused until the layout changes
 let _board=null;
 let skySprites=null;
+const wide=matchMedia('(orientation:landscape) and (max-height:520px)');
 function boardRect(){
   if(_board)return _board;
   const app=document.querySelector('.app'),t=app.style.transform;app.style.transform='';
@@ -862,6 +888,8 @@ function loadSave(){
   document.getElementById('drag-speed').value=dragSpeed;
   syncSliders();
   applyAccent();
+  const bar=document.querySelector('meta[name=theme-color]');
+  if(bar)bar.content=isDark?'#171B22':'#E9ECF2'; // blends any system strip into the page
   applyDarkMode();
 }
 function saveSave(){
@@ -1162,10 +1190,12 @@ let ripples=[],introAt=-1e9,glide=null;
 let ghosts=[],fxParts=[],fxRings=[],fxBeams=[],trauma=0,fxDirty=false;
 
 function sizeFx(){
-  fxCanvas.width=innerWidth*DPR;fxCanvas.height=innerHeight*DPR;_board=null;
+  const w=Math.round((fxCanvas.clientWidth||innerWidth)*DPR),h=Math.round((fxCanvas.clientHeight||innerHeight)*DPR);
+  if(fxCanvas.width!==w||fxCanvas.height!==h){fxCanvas.width=w;fxCanvas.height=h;}
+  _board=null;
 }
-addEventListener('resize',sizeFx);sizeFx();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_board=null;});
+sizeFx();
+
 
 function buzz(p){if(shakeOn&&navigator.vibrate)try{navigator.vibrate(p);}catch(_){}}
 function addTrauma(v){if(shakeOn)trauma=Math.min(1,trauma+v);}
@@ -1216,7 +1246,7 @@ function drawFx(dt){
   const busy=fxParts.length||fxRings.length||fxBeams.length;
   if(!busy&&!fxDirty)return;
   fx.setTransform(DPR,0,0,DPR,0,0);
-  fx.clearRect(0,0,innerWidth,innerHeight);
+  fx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
   fxDirty=!!busy;
   const s=dt/1000;
   fxBeams=fxBeams.filter(b=>(b.life+=s/.42)<1);
@@ -1279,7 +1309,6 @@ function tickKen(now){
   pupils.setAttribute('transform',`translate(${kenLook[0].toFixed(2)} ${kenLook[1].toFixed(2)})`);
 }
 let _ken=null;
-addEventListener('resize',()=>{_ken=null;});
 kenEl.addEventListener('click',()=>{if(over)return;kenHappyUntil=performance.now()+1300;doMove(['backflip','twirl','doubleHop','cartwheel','bigHop']);hearts(5);say('poke');playTone(620,'triangle',.09,.3);playTone(930,'triangle',.12,.3,.08);});
 logoEl.addEventListener('click',()=>{kick(logoEl,'wave');[0,4,7,12,16,19].forEach((n,i)=>playTone(440*Math.pow(2,n/12),'triangle',.12,.25,i*.06));});
 
@@ -1287,12 +1316,14 @@ logoEl.addEventListener('click',()=>{kick(logoEl,'wave');[0,4,7,12,16,19].forEac
 const skyCanvas=document.getElementById('sky'),sky=skyCanvas.getContext('2d');
 let skyBits=[],skyStill=false;
 function sizeSky(){
-  skyCanvas.width=innerWidth;skyCanvas.height=innerHeight;skyStill=false;
+  const w=skyCanvas.clientWidth||innerWidth,h=skyCanvas.clientHeight||innerHeight;
+  if(skyBits.length&&skyCanvas.width===w&&skyCanvas.height===h)return;
+  skyCanvas.width=w;skyCanvas.height=h;skyStill=false;
   const n=Math.round(Math.min(26,9+innerWidth*innerHeight/42000));
   skyBits=Array.from({length:n},(_,i)=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
     z:.45+Math.random()*.75,rot:Math.random()*6.3,vr:(Math.random()-.5)*.35,k:i,vx:0,vy:0}));
 }
-addEventListener('resize',sizeSky);sizeSky();
+sizeSky();
 function skyKick(mid,lines){
   const[x,y]=cellXY(mid[0],mid[1]);
   for(const b of skyBits){const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||1,f=(260+lines*130)*b.z;b.vx+=dx/d*f;b.vy+=dy/d*f;}
@@ -1306,8 +1337,8 @@ function drawSky(dt){
       const x=c.getContext('2d');sh.forEach((row,r)=>row.forEach((v,q)=>{if(v)drawCell(x,q*u,r*u,u,getTheme().colors[i]);}));return c;});
   }
   skyStill=true;
-  const s=dt/1000,W=innerWidth,H=innerHeight,rush=1+Math.min(5,(combo-1)*.35);
-  sky.clearRect(0,0,W,H);
+  const s=dt/1000,W=skyCanvas.width,H=skyCanvas.height,rush=1+Math.min(5,(combo-1)*.35);
+  sky.setTransform(1,0,0,1,0,0);sky.clearRect(0,0,skyCanvas.width,skyCanvas.height);
   for(const b of skyBits){
     b.vx*=1-2.2*s;b.vy*=1-2.2*s;
     if(!calm){b.x+=(b.vx+Math.sin(b.rot*2)*6)*s;b.y+=(b.vy-16*b.z*rush)*s;b.rot+=(b.vr*rush+b.vx*.004)*s;}
@@ -1590,7 +1621,8 @@ function moveDrag(e){
   const p=pieces[selectedPiece];if(!p)return;
   // Stop at the board's edges so turning back responds at once
   const b=boardRect(),cell=b.width/COLS,hw=p.shape[0].length*cell/2,hh=p.shape.length*cell/2;
-  mouseX=Math.max(b.left+hw,Math.min(b.right-hw,mouseX+dx*gain));
+  const right=wide.matches?Math.max(b.right-hw,e.clientX):b.right-hw;
+  mouseX=Math.max(b.left+hw,Math.min(right,mouseX+dx*gain));
   mouseY=Math.max(b.top+hh,Math.min(Math.max(b.bottom+cell*2.5,e.clientY),mouseY+dy*gain));
 }
 
@@ -1846,7 +1878,7 @@ const HATS={
   shades:'<path d="M8 20h48" stroke="#141A24" stroke-width="4"/><path d="M10 18h20v8q0 9-10 9t-10-9zM34 18h20v8q0 9-10 9t-10-9z" fill="#141A24"/><path d="M14 22l6-1M38 22l6-1" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>',
   phones:'<path d="M6 26V18Q6-10 32-10T58 18v8" fill="none" stroke="#F2F4F8" stroke-width="6"/><rect x="-3" y="18" width="13" height="22" rx="6" fill="#FF6B6B"/><rect x="54" y="18" width="13" height="22" rx="6" fill="#FF6B6B"/>',
   cowboy:'<path d="M18 4Q17-17 25-17q7 5 14 0 8 0 7 21z" fill="#B87333"/><path d="M-4-2q10 14 36 14T68-2Q62 4 48 4H16Q2 4-4-2z" fill="#94591F"/><path d="M18 0h28v4H18z" fill="#3B2411"/>',
-  wizard:'<path d="M37-36 51 5H13z" fill="#6A4BE0"/><path d="M4 7q28-9 56 0-28 10-56 0z" fill="#4F33BD"/><path d="M30-12l2 5 5 .5-4 3 1 5-4-3-4 3 1-5-4-3 5-.5z" fill="#FFD93D"/><circle cx="38" cy="-20" r="2" fill="#FFD93D"/>',
+  wizard:'<path d="M36-25 51 5H13z" fill="#6A4BE0"/><path d="M4 7q28-9 56 0-28 10-56 0z" fill="#4F33BD"/><path d="M30-10l1.700 4 4.300.500-3.400 2.700.900 4.300-3.500-2.500-3.500 2.500.900-4.300-3.400-2.700 4.300-.500z" fill="#FFD93D"/><circle cx="37" cy="-14" r="1.800" fill="#FFD93D"/>',
   halo:'<ellipse cx="32" cy="-9" rx="20" ry="6" fill="none" stroke="#FFD93D" stroke-width="5"/><ellipse cx="32" cy="-9" rx="20" ry="6" fill="none" stroke="#FFF6C9" stroke-width="1.500"/>',
   crown:'<path d="M11 8 7-15l13 10L32-20 44-5 57-15 53 8z" fill="#FFC53D"/><path d="M11 3h42v6H11z" fill="#E09A00"/><circle cx="32" cy="-19" r="3.500" fill="#FF5C9A"/><circle cx="7" cy="-15" r="3" fill="#4DD7FF"/><circle cx="57" cy="-15" r="3" fill="#4DD7FF"/>',
 };
@@ -2091,7 +2123,43 @@ function unlockAudio(){
 // ═══════════════════════════════════════════════════════════════
 //  START
 // ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+//  FIT TO THE SCREEN
+//  Measures the space between the status bar and the home bar, makes the board as big
+//  as that allows, and shares out whatever is left.
+// ═══════════════════════════════════════════════════════════════
+function fitScreen(){
+  const st=document.documentElement.style,cs=getComputedStyle(document.body);
+  const W=document.body.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const H=document.body.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const shake=appEl.style.transform;appEl.style.transform='';
+  st.setProperty('--room','0px');
+  if(wide.matches)st.setProperty('--bsize',Math.floor(Math.min(460,H,W-250))+'px');
+  else{
+    // Changing the board's width can change the header's height, so settle in two passes
+    let size=Math.min(460,W);
+    for(let i=0;i<3;i++){
+      st.setProperty('--bsize',Math.floor(size)+'px');
+      const over=appEl.offsetHeight-H;
+      if(over<=0)break;
+      size=Math.max(200,size-over);
+    }
+    st.setProperty('--room',Math.max(0,Math.min(90,H-appEl.offsetHeight-6)).toFixed(1)+'px');
+  }
+  appEl.style.transform=shake;
+  _board=null;_ken=null;
+  sizeFx();sizeSky();
+  if(pieces)renderPieceTray();
+}
+let fitQueued=false;
+function queueFit(){if(!fitQueued){fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitScreen();});}}
+new ResizeObserver(queueFit).observe(document.body);
+['resize','orientationchange','pageshow'].forEach(ev=>addEventListener(ev,()=>{queueFit();setTimeout(queueFit,350);}));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(queueFit);
+addEventListener('pointerdown',()=>{_board=null;_ken=null;},true);
+
 drawWheel(0);
+fitScreen();
 init();
 </script>
 </body>
