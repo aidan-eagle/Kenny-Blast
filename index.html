@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon.png">
 <meta property="og:title" content="Kenny Blast">
 <meta property="og:description" content="Drop blocks, clear lines, keep the combo alive.">
-<meta property="og:image" content="https://aidan-eagle.github.io/Block-Blast-Clone/icon.png">
+<meta property="og:image" content="https://aidan-eagle.github.io/Kenny-Blast/icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@500..800&display=swap');
 
@@ -296,7 +296,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 /* Ken stands on the combo bar */
 .hud{position:relative;}
-.ken{position:absolute;right:6px;bottom:-19px;z-index:2;width:50px;height:53px;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;}
+.ken{position:relative;display:block;width:50px;height:53px;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;}
 .ken svg{width:100%;height:100%;overflow:visible;display:block;}
 .ken-legs{fill:var(--accent-dark);}
 .ken-side{fill:var(--accent-dark);}.ken-face{fill:var(--accent);}.ken-shine{fill:rgba(255,255,255,.5);}
@@ -323,8 +323,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 /* His speech bubble */
 .compliment-toast{animation-duration:2.1s;transition:opacity .15s;}
-.compliment-toast::after{content:'';position:absolute;right:26px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--text);}
-.compliment-toast{left:auto;right:max(24px,calc(50vw - var(--bsize)/2 + 8px));translate:0;transform-origin:88% 0;animation-name:bubble;}
+.compliment-toast::after{content:'';position:absolute;left:calc(var(--tail,80%) - 10px);top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--text);}
+.compliment-toast{translate:0;transform:none;animation-name:bubble;animation-duration:2.6s;}
 @keyframes bubble{0%{opacity:0;transform:scale(.3);}12%{opacity:1;transform:scale(1.06);}18%,82%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(.9);}}
 .dragging .compliment-toast{filter:opacity(.35);}
 
@@ -342,10 +342,44 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @keyframes bob{0%,100%{transform:translateY(2px) rotate(-1.5deg);}50%{transform:translateY(-3px) rotate(1.5deg);}}
 .piece-slot.nofit canvas,.piece-slot.selected canvas{animation:none;}
 canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 14px 40px -12px color-mix(in srgb,var(--accent) 60%,transparent);}
-@media (max-height:700px){.ken{bottom:-15px;}}
-@media (max-height:620px){.ken{width:40px;height:42px;bottom:-14px;}.actions{gap:5px;}.icon-btn{width:36px;height:35px;border-radius:11px;}}
+@media (max-height:700px){.ken-walk{bottom:-15px;}}
+@media (max-height:620px){.ken{width:40px;height:42px;}.ken-walk{bottom:-14px;}.actions{gap:5px;}.icon-btn{width:36px;height:35px;border-radius:11px;}}
 @media (prefers-reduced-motion:reduce){.tile,.logo.wave .tile,.ken,.ken *,.piece-slot canvas,.combo-fill,.icon-btn svg{animation:none!important;}}
 @media (max-height:620px){.logo{font-size:19px;gap:3px;}.app{gap:8px;padding-block:6px;}.piece-slot{height:74px;}.pieces-tray{padding:6px;}}
+
+/* Buddy: arms, walking, sleeping, outfits */
+.ken-walk{position:absolute;right:6px;bottom:-19px;z-index:2;will-change:transform;}
+.ken .arm{fill:none;stroke:var(--accent-dark);stroke-width:6;stroke-linecap:round;transition:transform .16s;}
+.arm-l{transform-origin:7px 36px;}.arm-r{transform-origin:57px 36px;}
+.ken[data-mood=happy] .arm-l{transform:rotate(130deg);animation:waveL .22s ease-in-out infinite alternate;}
+.ken[data-mood=happy] .arm-r{transform:rotate(-130deg);animation:waveR .22s ease-in-out infinite alternate;}
+@keyframes waveL{from{transform:rotate(112deg);}to{transform:rotate(152deg);}}
+@keyframes waveR{from{transform:rotate(-112deg);}to{transform:rotate(-152deg);}}
+.ken[data-mood=worry] .arm-l{transform:rotate(-75deg);}.ken[data-mood=worry] .arm-r{transform:rotate(75deg);}
+.ken-cheeks{fill:#FF7BA5;opacity:.55;}
+.ken-eyes-sleep{display:none;fill:none;stroke:#141A24;stroke-width:3.6;stroke-linecap:round;}
+.ken[data-mood=sleep] .ken-eyes{display:none;}.ken[data-mood=sleep] .ken-eyes-sleep,.ken[data-mood=sleep] .m-idle{display:inline;}
+.ken[data-mood=sleep] .ken-body{animation-duration:3.6s;}
+.ken.ready .ken-body{animation:eager .24s ease-in-out infinite alternate;}
+@keyframes eager{from{transform:scale(1.07,.92);}to{transform:translateY(-6px) scale(.96,1.06);}}
+.ken.walking .leg-l{animation:step .26s linear infinite alternate;}.ken.walking .leg-r{animation:step .26s linear infinite alternate-reverse;}
+@keyframes step{from{transform:translateY(-5px);}to{transform:none;}}
+.ken.walking .ken-body{animation:waddle .26s ease-in-out infinite alternate;}
+@keyframes waddle{from{transform:rotate(-5deg);}to{transform:rotate(5deg);}}
+.zzz{position:absolute;right:-2px;top:2px;font-family:var(--font-display);font-weight:800;font-size:1.05rem;color:var(--text);pointer-events:none;animation:zzz 2.2s ease-out forwards;}
+@keyframes zzz{0%{opacity:0;transform:scale(.4);}25%{opacity:.9;}100%{opacity:0;transform:translate(12px,-26px) scale(1.15) rotate(12deg);}}
+.over-line{margin:0 auto 12px;font-family:var(--font-display);font-weight:700;font-size:1.15rem;line-height:1.3;text-wrap:balance;}
+
+/* Shop tabs */
+.shop-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:12px;border-radius:15px;background:var(--surface2);}
+.shop-tab{min-height:38px;border:0;border-radius:11px;background:none;color:var(--text2);font:800 .86rem var(--font-ui);cursor:pointer;}
+.shop-tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink);}
+.theme-preview.tall{height:88px;padding-top:20px;}
+.ken.still{width:50px;height:53px;cursor:inherit;}.ken.still *{animation:none!important;}
+.theme-card.armed{border-color:var(--coin-text);animation:bobCard .5s ease-in-out infinite alternate;}
+@keyframes bobCard{to{transform:translateY(-3px);}}
+#shop-overlay .sheet-head{margin-bottom:12px;}
+@media (max-height:620px){.shop-grid{max-height:38vh;}}
 </style>
 </head>
 <body class="dark">
@@ -354,7 +388,7 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
   <header class="topbar">
     <h1 class="logo" id="logo" aria-label="Kenny Blast"><span class="logo-row"><span class="tile" style="--i:0;--b:var(--c0);--d:var(--d0);--k:var(--k0)" aria-hidden="true"><b>K</b></span><span class="tile" style="--i:1;--b:var(--c5);--d:var(--d5);--k:var(--k5)" aria-hidden="true"><b>e</b></span><span class="tile" style="--i:2;--b:var(--c1);--d:var(--d1);--k:var(--k1)" aria-hidden="true"><b>n</b></span><span class="tile" style="--i:3;--b:var(--c2);--d:var(--d2);--k:var(--k2)" aria-hidden="true"><b>n</b></span><span class="tile" style="--i:4;--b:var(--c3);--d:var(--d3);--k:var(--k3)" aria-hidden="true"><b>y</b></span></span><span class="logo-row"><span class="tile" style="--i:2;--b:var(--c3);--d:var(--d3);--k:var(--k3)" aria-hidden="true"><b>B</b></span><span class="tile" style="--i:3;--b:var(--c4);--d:var(--d4);--k:var(--k4)" aria-hidden="true"><b>l</b></span><span class="tile" style="--i:4;--b:var(--c7);--d:var(--d7);--k:var(--k7)" aria-hidden="true"><b>a</b></span><span class="tile" style="--i:5;--b:var(--c6);--d:var(--d6);--k:var(--k6)" aria-hidden="true"><b>s</b></span><span class="tile" style="--i:6;--b:var(--c0);--d:var(--d0);--k:var(--k0)" aria-hidden="true"><b>t</b></span></span></h1>
     <div class="actions">
-      <button class="icon-btn" id="shop-btn" aria-label="Open theme shop">
+      <button class="icon-btn" id="shop-btn" aria-label="Open shop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12h-11l-1-12z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
       </button>
       <button class="icon-btn" id="settings-btn" aria-label="Open settings">
@@ -375,9 +409,9 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
       </div>
     </div>
     <div class="chip chip-coin" id="coin-chip" aria-label="Coins"><i class="coin-dot"></i><span id="coin-display">0</span></div>
-    <button class="ken" id="ken" type="button" aria-label="Kenny, the block"><svg viewBox="0 0 64 68" aria-hidden="true">
-        <g class="ken-legs"><rect x="17" y="56" width="9" height="11" rx="4"/><rect x="38" y="56" width="9" height="11" rx="4"/></g>
-        <g class="ken-body">
+    <div class="ken-walk" id="ken-walk"><button class="ken" id="ken" type="button" aria-label="Your block buddy"><svg viewBox="0 0 64 68" aria-hidden="true">
+        <g class="ken-legs"><rect class="leg-l" x="17" y="56" width="9" height="11" rx="4"/><rect class="leg-r" x="38" y="56" width="9" height="11" rx="4"/></g>
+        <g class="ken-body"><path class="arm arm-l" d="M7 36q-8 4-8 12"/><path class="arm arm-r" d="M57 36q8 4 8 12"/>
           <rect class="ken-side" x="4" y="6" width="56" height="54" rx="14"/>
           <rect class="ken-face" x="4" y="4" width="56" height="50" rx="14"/>
           <rect class="ken-shine" x="12" y="9" width="24" height="6" rx="3"/>
@@ -385,11 +419,13 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
             <g class="ken-pupils" id="ken-pupils"><circle cx="22" cy="27" r="4.4"/><circle cx="43" cy="27" r="4.4"/></g></g>
           <path class="ken-eyes-happy" d="M14 28q8-11 16 0M35 28q8-11 16 0"/>
           <path class="ken-eyes-out" d="M17 21l10 10M27 21l-10 10M38 21l10 10M48 21l-10 10"/>
+          <path class="ken-eyes-sleep" d="M14 26q8 7 16 0M35 26q8 7 16 0"/><g class="ken-cheeks"><ellipse cx="12" cy="37" rx="4.500" ry="3"/><ellipse cx="53" cy="37" rx="4.500" ry="3"/></g>
           <path class="ken-mouth m-idle" d="M25 41q7.500 6 15 0"/>
           <path class="ken-grin" d="M21 38h23q-1 13-11.500 13T21 38z"/>
           <ellipse class="ken-oh" cx="32.500" cy="43" rx="4" ry="5"/>
           <path class="ken-mouth m-worry" d="M24 45q4-5 8.500-1.500T41 43"/>
-        </g></svg></button>
+          <g id="ken-hat"></g>
+        </g></svg></button></div>
   </section>
 
   <div class="combo" id="combo-box">
@@ -420,6 +456,7 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
   <div class="overlay-card center">
     <h2 class="sheet-title">Out of moves</h2>
     <div class="final-score" id="final-score">0</div>
+    <div class="over-line" id="over-line"></div>
     <div class="result-coins"><i class="coin-dot"></i><span id="final-coins">+0</span><span>coins this game</span></div>
     <p class="sheet-sub">Keep your coins, or spin the wheel to multiply them. A bad spin can take some or all of them.</p>
     <div class="stack">
@@ -476,11 +513,12 @@ canvas#board{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparen
   <div class="overlay-card">
     <div class="sheet-head">
       <div>
-        <h2 class="sheet-title">Themes</h2>
-        <p class="sheet-sub">Change the board and block colors.</p>
+        <h2 class="sheet-title">Shop</h2>
+        <p class="sheet-sub" id="shop-sub"></p>
       </div>
       <div class="chip chip-coin" id="shop-coin-display"></div>
     </div>
+    <div class="shop-tabs" role="tablist"><button class="shop-tab" role="tab" type="button" data-tab="theme">Themes</button><button class="shop-tab" role="tab" type="button" data-tab="hat">Buddy</button><button class="shop-tab" role="tab" type="button" data-tab="block">Blocks</button><button class="shop-tab" role="tab" type="button" data-tab="fx">Effects</button></div>
     <div class="shop-grid" id="shop-grid"></div>
     <div class="stack"><button class="btn secondary" id="shop-close">Done</button></div>
   </div>
@@ -700,6 +738,26 @@ const THEMES = [
     bg:'#080010', bgLight:'#fff0ff', gridLine:'rgba(255,150,255,0.12)', gridLineLight:'rgba(200,80,200,0.12)',
     colors:[{fill:'#ffb3e6',glow:'rgba(255,179,230,.95)',dark:'#cc55aa'},{fill:'#ff80d0',glow:'rgba(255,128,208,.95)',dark:'#cc3399'},{fill:'#ffccf0',glow:'rgba(255,204,240,.95)',dark:'#cc88bb'},{fill:'#ff99dd',glow:'rgba(255,153,221,.95)',dark:'#cc44aa'},{fill:'#ffe0f5',glow:'rgba(255,224,245,.95)',dark:'#ccaabb'},{fill:'#ff66cc',glow:'rgba(255,102,204,.95)',dark:'#cc2299'},{fill:'#ffaae0',glow:'rgba(255,170,224,.95)',dark:'#cc5599'},{fill:'#ffd6ee',glow:'rgba(255,214,238,.95)',dark:'#cc99bb'}] },
 ];
+THEMES.push(
+  { id:'sunset', name:'Sunset', price:400, tier:'normal',
+    bg:'#2A1430', bgLight:'#FFEBDD', gridLine:'rgba(255,160,120,.08)', gridLineLight:'rgba(220,100,60,.1)',
+    colors:[{fill:'#FF5E5B',glow:'rgba(255,94,91,.7)',dark:'#a83e3c'},{fill:'#FFB454',glow:'rgba(255,180,84,.7)',dark:'#a87637'},{fill:'#F78CA2',glow:'rgba(247,140,162,.7)',dark:'#a35c6a'},{fill:'#FF7A45',glow:'rgba(255,122,69,.7)',dark:'#a8502d'},{fill:'#B45CE0',glow:'rgba(180,92,224,.7)',dark:'#763c93'},{fill:'#FFD166',glow:'rgba(255,209,102,.7)',dark:'#a88943'},{fill:'#E0457B',glow:'rgba(224,69,123,.7)',dark:'#932d51'},{fill:'#8F5BE8',glow:'rgba(143,91,232,.7)',dark:'#5e3c99'}] },
+  { id:'mint', name:'Mint Chip', price:450, tier:'normal',
+    bg:'#12241F', bgLight:'#E6F7EF', gridLine:'rgba(150,255,210,.08)', gridLineLight:'rgba(30,140,100,.1)',
+    colors:[{fill:'#7BE0B8',glow:'rgba(123,224,184,.7)',dark:'#519379'},{fill:'#F3E9D2',glow:'rgba(243,233,210,.7)',dark:'#a0998a'},{fill:'#4CC9A0',glow:'rgba(76,201,160,.7)',dark:'#328469'},{fill:'#2FB58A',glow:'rgba(47,181,138,.7)',dark:'#1f775b'},{fill:'#8B5E3C',glow:'rgba(139,94,60,.7)',dark:'#5b3e27'},{fill:'#B6F0D8',glow:'rgba(182,240,216,.7)',dark:'#789e8e'},{fill:'#5AD1E0',glow:'rgba(90,209,224,.7)',dark:'#3b8993'},{fill:'#C68B59',glow:'rgba(198,139,89,.7)',dark:'#825b3a'}] },
+  { id:'strawberry', name:'Strawberry Milk', price:650, tier:'normal',
+    bg:'#2B1520', bgLight:'#FFF0F5', gridLine:'rgba(255,180,205,.08)', gridLineLight:'rgba(220,90,140,.1)',
+    colors:[{fill:'#FF8FB1',glow:'rgba(255,143,177,.7)',dark:'#a85e74'},{fill:'#FFE1EA',glow:'rgba(255,225,234,.7)',dark:'#a8949a'},{fill:'#FF5C8A',glow:'rgba(255,92,138,.7)',dark:'#a83c5b'},{fill:'#FF6F9F',glow:'rgba(255,111,159,.7)',dark:'#a84968'},{fill:'#F9B4C8',glow:'rgba(249,180,200,.7)',dark:'#a47684'},{fill:'#E83E6F',glow:'rgba(232,62,111,.7)',dark:'#992849'},{fill:'#FFC9A9',glow:'rgba(255,201,169,.7)',dark:'#a8846f'},{fill:'#FF9CC2',glow:'rgba(255,156,194,.7)',dark:'#a86680'}] },
+  { id:'blossom', name:'Cherry Blossom', price:800, tier:'normal',
+    bg:'#1F1A26', bgLight:'#FDF1F6', gridLine:'rgba(255,190,220,.08)', gridLineLight:'rgba(200,110,150,.1)',
+    colors:[{fill:'#FFB7D0',glow:'rgba(255,183,208,.7)',dark:'#a87889'},{fill:'#FFE3EC',glow:'rgba(255,227,236,.7)',dark:'#a8959b'},{fill:'#A3D9A5',glow:'rgba(163,217,165,.7)',dark:'#6b8f6c'},{fill:'#F78FB3',glow:'rgba(247,143,179,.7)',dark:'#a35e76'},{fill:'#D9A7E0',glow:'rgba(217,167,224,.7)',dark:'#8f6e93'},{fill:'#FFCFDF',glow:'rgba(255,207,223,.7)',dark:'#a88893'},{fill:'#8CC7A1',glow:'rgba(140,199,161,.7)',dark:'#5c836a'},{fill:'#E879A6',glow:'rgba(232,121,166,.7)',dark:'#994f6d'}] },
+  { id:'arcade', name:'Retro Arcade', price:1200, tier:'normal',
+    bg:'#0B0B1E', bgLight:'#ECEBFF', gridLine:'rgba(120,120,255,.08)', gridLineLight:'rgba(70,70,200,.1)',
+    colors:[{fill:'#FF3864',glow:'rgba(255,56,100,.7)',dark:'#a82442'},{fill:'#FFE600',glow:'rgba(255,230,0,.7)',dark:'#a89700'},{fill:'#2DE2A6',glow:'rgba(45,226,166,.7)',dark:'#1d956d'},{fill:'#26C6FF',glow:'rgba(38,198,255,.7)',dark:'#1982a8'},{fill:'#B967FF',glow:'rgba(185,103,255,.7)',dark:'#7a43a8'},{fill:'#FF8A00',glow:'rgba(255,138,0,.7)',dark:'#a85b00'},{fill:'#05FFA1',glow:'rgba(5,255,161,.7)',dark:'#03a86a'},{fill:'#FF5DD6',glow:'rgba(255,93,214,.7)',dark:'#a83d8d'}] },
+  { id:'aurora', name:'Aurora', price:2500, tier:'normal',
+    bg:'#06141F', bgLight:'#E4F5FA', gridLine:'rgba(110,240,220,.08)', gridLineLight:'rgba(20,130,150,.1)',
+    colors:[{fill:'#5BF0C8',glow:'rgba(91,240,200,.7)',dark:'#3c9e84'},{fill:'#B8F779',glow:'rgba(184,247,121,.7)',dark:'#79a34f'},{fill:'#3FD0E8',glow:'rgba(63,208,232,.7)',dark:'#298999'},{fill:'#37C99A',glow:'rgba(55,201,154,.7)',dark:'#248465'},{fill:'#8E7CFF',glow:'rgba(142,124,255,.7)',dark:'#5d51a8'},{fill:'#62A8FF',glow:'rgba(98,168,255,.7)',dark:'#406ea8'},{fill:'#A5F2E3',glow:'rgba(165,242,227,.7)',dark:'#6c9f95'},{fill:'#C86BFA',glow:'rgba(200,107,250,.7)',dark:'#8446a5'}] },
+);
 
 // ═══════════════════════════════════════════════════════════════
 //  WHEEL SEGMENTS
@@ -851,6 +909,8 @@ function init(){
   loadSave();
   grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
   score=0;shownScore=0;combo=1;comboLeft=0;sessionCoins=0;round=0;
+  bestAtStart=best;saidBest=false;loadGear();wearHat();
+  setTimeout(()=>chat('hello'),1100);lastTouch=performance.now();
   over=false;overAt=0;pops.clear();ghosts=[];fxParts=[];fxRings=[];fxBeams=[];trauma=0;
   clearTimeout(overTimer);
   ripples=[];introAt=calm?-1e9:performance.now()+80;
@@ -871,7 +931,7 @@ function updateUI(){
   document.getElementById('combo-display').textContent=`x${combo}`;
   document.getElementById('combo-box').classList.toggle('active',combo>1);
   // A dot on the shop button when a new theme is affordable
-  document.getElementById('shop-btn').classList.toggle('can-buy',THEMES.some(t=>!ownedThemes.includes(t.id)&&coins>=t.price));
+  document.getElementById('shop-btn').classList.toggle('can-buy',affordable()>seenDeals);
 }
 // Restart a CSS animation on an element
 function kick(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
@@ -965,6 +1025,7 @@ function canPlace(shape,row,col){
 //  PLACING, CLEARING, COMBO
 // ═══════════════════════════════════════════════════════════════
 const COMBO_MS=12000; // every clear refills the clock; the multiplier has no cap
+let bestAtStart=0,saidBest=false,willClear=false;
 let comboLeft=0,round=0,over=false,overAt=0,overTimer=null,shownScore=0;
 
 function addScore(n){score+=n;if(score>best)best=score;}
@@ -979,7 +1040,7 @@ function placeAt(p,row,col){
   if(!clearLines(mid)){
     sfxPlace(cells.length);
     placeDust(cells,p.color.fill);
-    kick(kenEl,'nod');
+    onPlaced();
     addTrauma(.16+cells.length*.022);
     buzz(8);
   }
@@ -1012,16 +1073,18 @@ function clearLines(mid){
   sfxClear(lines,used);
   lineFx(rows,cols,mid,lines,used);
   ripples.push({r:mid[0],c:mid[1],at:now,color:getTheme().colors[3].fill});
-  skyKick(mid,lines);cheer(lines);
+  skyKick(mid,lines);cheer(lines,used);
   addTrauma(Math.min(1,.42+lines*.14+Math.min(.25,used*.015)));
   buzz([20,30,20+lines*15]);
   showFloats(pts,earned,mid);
-  showCompliment();
+  const rec=!saidBest&&bestAtStart>0&&score>bestAtStart;
+  if(rec)saidBest=true;
+  say(rec?'record':lines>1||swept||used>=8?'big':'clear');
   const milestone=[50,40,30,25,20,15,10,5].find(m=>used<m&&combo>=m);
   if(swept)callout('Clean sweep!',3);
   else if(lines>1)callout(['','','Double!','Triple!','Quad!'][lines]||'Unreal!',lines);
   else if(milestone)callout(`x${milestone} combo!`,2);
-  if(swept||lines>2)launchConfetti();
+  if(swept||lines>2||rec)launchConfetti();
   kick(document.getElementById('combo-box'),'bump');
   kick(document.getElementById('coin-chip'),'bump');
   kick(scoreEl,'bump');
@@ -1040,6 +1103,7 @@ function tickCombo(dt){
     if(comboLeft<=0){
       const lost=combo;combo=1;comboLeft=0;updateUI();
       if(lost>=3)sfxComboLost();
+      if(lost>=5)chat('comboLost');
       kick(document.getElementById('combo-box'),'lost');
     }
   }
@@ -1056,6 +1120,7 @@ function gameOver(){
   saveSave();sfxGameOver();addTrauma(.5);
   floatingPieceEl.classList.remove('active');
   dragging=false;document.body.classList.remove('dragging');selectedPiece=null;snapCell=null;renderPieceTray();
+  document.getElementById('over-line').textContent=pickLine('over');
   document.getElementById('final-score').textContent=score.toLocaleString();
   document.getElementById('final-coins').textContent=`+${sessionCoins.toLocaleString()}`;
   // Let the board fade out before the results come up
@@ -1105,11 +1170,35 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_board=nu
 function buzz(p){if(shakeOn&&navigator.vibrate)try{navigator.vibrate(p);}catch(_){}}
 function addTrauma(v){if(shakeOn)trauma=Math.min(1,trauma+v);}
 function cellXY(r,c){const b=boardRect(),s=b.width/COLS;return[b.left+(c+.5)*s,b.top+(r+.5)*s,s];}
-function shard(x,y,color,power,size){
+const FLOATY={bubbles:-260,hearts:-120,petals:240,fire:-420}; // drift instead of falling
+function fxColor(kind,i,t,base){
+  if(kind==='stars')return['#FFE37A','#FFC53D','#FFF6C9'][i%3];
+  if(kind==='petals')return['#FFB3D1','#FF8FB8','#FFE0EC'][i%3];
+  if(kind==='fire')return['#FF5A1F','#FFB020','#FFE37A'][i%3];
+  if(kind==='hearts')return['#FF6B8B','#FF9EC0','#E5404A'][i%3];
+  return base||t.colors[i%8].fill;
+}
+function heartPath(x,z){x.beginPath();x.moveTo(0,z*.42);x.bezierCurveTo(-z*.75,-z*.08,-z*.38,-z*.62,0,-z*.2);x.bezierCurveTo(z*.38,-z*.62,z*.75,-z*.08,0,z*.42);}
+function starPath(x,z){x.beginPath();for(let i=0;i<10;i++){const r=i%2?z*.24:z*.54,a=i*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();}
+function drawBit(x,kind,z,color){
+  x.fillStyle=color;
+  if(kind==='hearts'){heartPath(x,z*1.15);x.fill();}
+  else if(kind==='stars'){starPath(x,z);x.fill();}
+  else if(kind==='bubbles'){
+    x.beginPath();x.arc(0,0,z*.5,0,7);const a=x.globalAlpha;x.globalAlpha=a*.35;x.fill();x.globalAlpha=a;
+    x.strokeStyle=color;x.lineWidth=Math.max(1,z*.09);x.stroke();
+    x.fillStyle='#fff';x.beginPath();x.arc(-z*.17,-z*.17,z*.09,0,7);x.fill();
+  }else if(kind==='petals'){x.beginPath();x.ellipse(0,0,z*.52,z*.27,0,0,7);x.fill();}
+  else if(kind==='fire'){x.beginPath();x.arc(0,0,z*.34,0,7);x.fill();}
+  else{x.fillRect(-z/2,-z/2,z,z);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(-z/2,-z/2,z,z*.3);}
+}
+function shard(x,y,color,power,size,kind=gear.fx){
   if(fxParts.length>420)return;
+  if(kind!=='shards'&&kind!=='hearts')color=fxColor(kind,Math.floor(Math.random()*9),getTheme(),color);
+  if(kind!=='shards')size*=1.35;
   const a=Math.random()*Math.PI*2,v=(.3+Math.random()*.7)*power;
   fxParts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-power*.35,rot:a,vr:(Math.random()-.5)*14,
-    size:size*(.5+Math.random()*.7),color,life:0,max:.5+Math.random()*.5});
+    size:size*(.5+Math.random()*.7),color,kind,life:0,max:(.5+Math.random()*.5)*(FLOATY[kind]?1.7:1)});
 }
 function placeDust(cells,color){
   if(calm)return;
@@ -1149,11 +1238,10 @@ function drawFx(dt){
   }
   fxParts=fxParts.filter(p=>(p.life+=s)<p.max);
   for(const p of fxParts){
-    p.vy+=1100*s;p.vx*=1-1.4*s;p.x+=p.vx*s;p.y+=p.vy*s;p.rot+=p.vr*s;
+    const g=FLOATY[p.kind];p.vy+=(g===undefined?1100:g)*s;p.vx*=1-(g===undefined?1.4:2.6)*s;if(g!==undefined)p.vy*=1-2.2*s;p.x+=p.vx*s;p.y+=p.vy*s;p.rot+=p.vr*s;
     const k=1-p.life/p.max,z=p.size*(.4+.6*k);
     fx.save();fx.globalAlpha=Math.min(1,k*2);fx.translate(p.x,p.y);fx.rotate(p.rot);
-    fx.fillStyle=p.color;fx.fillRect(-z/2,-z/2,z,z);
-    fx.fillStyle='rgba(255,255,255,.35)';fx.fillRect(-z/2,-z/2,z,z*.3);
+    drawBit(fx,p.kind,z,p.color);
     fx.restore();
   }
   fx.globalAlpha=1;
@@ -1169,17 +1257,15 @@ function drawShake(dt,now){
 // Ken: watches the piece you are holding and reacts to how the game is going
 const kenEl=document.getElementById('ken'),pupils=document.getElementById('ken-pupils'),logoEl=document.getElementById('logo');
 let kenHappyUntil=0,kenMood='',kenLook=[0,0],kenGlance=[0,0],kenNextGlance=0;
-function cheer(lines){
-  kenHappyUntil=performance.now()+1100+lines*300;
-  kick(kenEl,lines>1?'flip':'hop');
-  kick(logoEl,'wave');
-}
 function tickKen(now){
   const filled=grid.reduce((n,row)=>n+row.filter(Boolean).length,0);
-  const mood=over?'out':now<kenHappyUntil?'happy':dragging?'focus':
+  tickWalk(now);
+  const mood=over?'out':now<kenHappyUntil?'happy':selectedPiece!==null&&willClear?'happy':selectedPiece!==null?'focus':
+    now-lastTouch>25000?'sleep':
     (filled>58||(combo>2&&comboLeft<COMBO_MS*.3))?'worry':'idle';
   if(mood!==kenMood){kenMood=mood;kenEl.dataset.mood=mood;}
   kenEl.classList.toggle('dance',combo>=5&&!over);
+  kenEl.classList.toggle('ready',selectedPiece!==null&&willClear);
   let to;
   if(selectedPiece!==null){
     const r=_ken||(_ken=kenEl.getBoundingClientRect());
@@ -1194,7 +1280,7 @@ function tickKen(now){
 }
 let _ken=null;
 addEventListener('resize',()=>{_ken=null;});
-kenEl.addEventListener('click',()=>{kenHappyUntil=performance.now()+900;kick(kenEl,'flip');playTone(620,'triangle',.09,.3);playTone(930,'triangle',.12,.3,.08);});
+kenEl.addEventListener('click',()=>{if(over)return;kenHappyUntil=performance.now()+1300;doMove(['backflip','twirl','doubleHop','cartwheel','bigHop']);hearts(5);say('poke');playTone(620,'triangle',.09,.3);playTone(930,'triangle',.12,.3,.08);});
 logoEl.addEventListener('click',()=>{kick(logoEl,'wave');[0,4,7,12,16,19].forEach((n,i)=>playTone(440*Math.pow(2,n/12),'triangle',.12,.25,i*.06));});
 
 // Background: block shapes drifting up behind the game, scattered by every clear
@@ -1331,6 +1417,7 @@ function drawBoard(now=performance.now()){
     ctx.fillStyle=`rgba(255,255,255,${.6*(1-t)})`;ctx.fill();
   }
 
+  willClear=false;
   const p=selectedPiece!==null?pieces[selectedPiece]:null;
   if(!p||!snapCell)return;
   const pulse=.5+.5*Math.sin(snapPulseT*1.6);
@@ -1357,6 +1444,7 @@ function drawBoard(now=performance.now()){
     ...idx.filter(r=>idx.every(c=>full(r,c))).map(r=>[1.5,r*CELL+1.5,BOARD_PX-3,CELL-3]),
     ...idx.filter(c=>idx.every(r=>full(r,c))).map(c=>[c*CELL+1.5,1.5,CELL-3,BOARD_PX-3]),
   ];
+  willClear=bands.length>0;
   for(const[x,y,w,h]of bands){
     roundRect(ctx,x,y,w,h,9);
     ctx.fillStyle=`rgba(255,255,255,${.16+.2*pulse})`;ctx.fill();
@@ -1364,9 +1452,9 @@ function drawBoard(now=performance.now()){
   }
 }
 
-function drawCell(ctx,x,y,size,color,alpha=1,theme=null){
+function drawCell(ctx,x,y,size,color,alpha=1,theme=null,style=gear.block){
   const t=theme||getTheme();
-  const g=Math.max(.75,size*.04), s=size-g*2, r=size*.2;
+  const g=Math.max(.75,size*.04), s=size-g*2, r=size*(style==='bubble'?.44:style==='stud'?.1:style==='gem'?.13:.2);
   ctx.save();
   ctx.globalAlpha=alpha;
   // Side of the block, then its face sitting slightly higher
@@ -1380,6 +1468,30 @@ function drawCell(ctx,x,y,size,color,alpha=1,theme=null){
   sh.addColorStop(0,'rgba(255,255,255,.3)');
   sh.addColorStop(.55,'rgba(255,255,255,0)');
   ctx.fillStyle=sh;ctx.fillRect(x,y,size,size);
+  const cx=x+size/2,cy=y+g+fh/2;
+  if(style==='bubble'){
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(x+size*.34,y+size*.27,size*.13,size*.08,-.6,0,7);ctx.fill();
+  }else if(style==='stud'){
+    ctx.fillStyle=color.dark;ctx.beginPath();ctx.arc(cx,cy+size*.035,size*.25,0,7);ctx.fill();
+    ctx.fillStyle=color.fill;ctx.beginPath();ctx.arc(cx,cy-size*.03,size*.25,0,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.arc(cx,cy-size*.03,size*.25,0,7);ctx.fill();
+  }else if(style==='heart'||style==='star'){
+    ctx.save();ctx.translate(cx,cy+(style==='heart'?size*.03:0));
+    (style==='heart'?heartPath:starPath)(ctx,size*.56);
+    ctx.fillStyle='rgba(255,255,255,.72)';ctx.fill();ctx.restore();
+  }else if(style==='face'){
+    ctx.fillStyle='#141A24';
+    for(const k of[-1,1]){ctx.beginPath();ctx.ellipse(cx+k*size*.15,cy-size*.06,size*.05,size*.075,0,0,7);ctx.fill();}
+    ctx.strokeStyle='#141A24';ctx.lineWidth=size*.055;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(cx,cy+size*.05,size*.13,.35,Math.PI-.35);ctx.stroke();
+  }else if(style==='gem'){
+    const a=x+g,b=y+g,q=size*.24,face=(c,...p)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([u,v])=>ctx.lineTo(u,v));ctx.fill();};
+    const L=a,R=a+s,T=b,D=b+fh;
+    face('rgba(255,255,255,.5)',[L,T],[R,T],[R-q,T+q],[L+q,T+q]);
+    face('rgba(255,255,255,.2)',[L,T],[L+q,T+q],[L+q,D-q],[L,D]);
+    face('rgba(0,0,0,.14)',[R,T],[R,D],[R-q,D-q],[R-q,T+q]);
+    face('rgba(0,0,0,.26)',[L,D],[L+q,D-q],[R-q,D-q],[R,D]);
+  }
   // Premium themes get a polished facet
   if(t.tier!=='normal'){
     ctx.fillStyle=t.tier==='ultra'?'rgba(255,255,255,.42)':'rgba(255,255,255,.24)';
@@ -1553,60 +1665,132 @@ boardCanvas.addEventListener('click',e=>{
 });
 
 // ═══════════════════════════════════════════════════════════════
-//  COMPLIMENTS
+//  WHAT THE LITTLE BLOCK SAYS
 // ═══════════════════════════════════════════════════════════════
-const COMPLIMENTS = [
-  "nice work kenny!",
-  "You're so pretty!",
-  "dang girl youre goated",
-  "i bet you have pretty eyes",
-  "wow! that was so good I lwk peed myself!",
-  "dayum okay periodt",
-  "kendall. You just removed innocent blocks.",
-  "Youre gorgeous!",
-  "You should probably snap me back!",
-  "hey so... that was epic",
-  "Jakerb!",
-  "I do not want you to come.",
-  "I love your hair",
-  "can you hurry up and lose... i miss you",
-  "WTFFFFFF LETS GOOOOO",
-];
-
-let complimentQueue = [];
-
-function shuffleArray(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+const LINES={
+  clear:[
+    "Kenny, you're so pretty!","You're so cool, Kenny!","Smart AND gorgeous? Unreal.","Kenny, you light up the whole board!",
+    "I'm so lucky I get to watch you play.","That was beautiful. So are you.","Everybody say hi to Kenny, she's amazing!","Your smile > my smile",
+    "Kenny, you make this look easy!","Pretty eyes, brilliant moves.","You're my favorite person, Kenny!","Have I said you're wonderful today?",
+    "Kenny for president!","You've got the best laugh.","So talented it's silly.","Kenny, you're a whole sunshine!",
+    "Blocks love you. I love you. It's a thing.","That brain! That face! Wow!","You deserve all the flowers, Kenny.","World's cutest puzzle genius!",
+    "Kenny, I'm your biggest fan!","You glow, you know that?","Even the blocks are blushing.","Kind, funny, gorgeous. Pick three!",
+    "I hope today is as lovely as you.","Kenny, you can do anything!","Your hair looks amazing right now.","Ten out of ten. That's just your face.",
+    "I'd follow you to any board, Kenny!","You make everything more fun."],
+  big:["KENNY! THAT WAS INCREDIBLE!","Stop it, you're TOO good!","I'm doing a flip for you, Kenny!","Absolute legend. Absolute beauty.",
+    "Somebody get Kenny a crown!","I have never been so proud!","WOW Kenny WOW Kenny WOW!","You're unstoppable, gorgeous!"],
+  place:["Ooh, nice spot!","Perfect fit, Kenny!","So smooth!","Yes yes yes!","Love that for us.","Great eye, Kenny!","You're so clever!","Mmm, satisfying.","Look at you go!","Right where it belongs!"],
+  hello:["Hi Kenny! You look so pretty today!","Kenny's here! Best day ever!","Yay, it's you! I missed you!","Ready when you are, superstar!","Hey gorgeous, let's play!"],
+  crowded:["You've got this, Kenny!","Deep breath. I believe in you!","Tight squeeze, but you're brilliant!","No stress, you're amazing either way!"],
+  comboLost:["That combo was gorgeous!","We'll get an even bigger one!","Still so proud of you!"],
+  record:["NEW BEST SCORE! KENNY!!!"],
+  poke:["Hehe, that tickles!","Hi Kenny!","You're my best friend!","Boop!","Again! Again!","Psst... you're really pretty.","*happy block noises*"],
+  outfit:["How do I look, Kenny?","You have such good taste!","I feel so fancy!","Matching your style, Kenny!"],
+  over:["Still the prettiest player I know, Kenny.","You were amazing, Kenny. Again?","I had the best time with you, Kenny!","Win or lose, you're my favorite.","So proud of you, Kenny!","That was so fun. You're so fun."],
+};
+const lineQueues={};
+// Goes through every line in a set before any repeats
+function pickLine(kind){
+  let q=lineQueues[kind]||(lineQueues[kind]={list:[],last:null});
+  if(!q.list.length){
+    q.list=shuffleArray(LINES[kind]);
+    if(q.list.length>1&&q.list[0]===q.last)q.list.push(q.list.shift());
   }
+  return q.last=q.list.shift();
+}
+function shuffleArray(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-
-function showToast(msg) {
-  document.querySelectorAll('.compliment-toast').forEach(t => t.remove());
-  const toast = document.createElement('div');
-  toast.className = 'compliment-toast';
-  toast.style.top = (boardRect().top + 14) + 'px';
-  toast.textContent = msg;
+let quietUntil=0;
+function say(kind){showToast(pickLine(kind));}
+function chat(kind){if(performance.now()>quietUntil&&!over)say(kind);} // small talk never interrupts
+function showToast(msg){
+  document.querySelectorAll('.compliment-toast').forEach(t=>t.remove());
+  quietUntil=performance.now()+2600;
+  const toast=document.createElement('div'),b=boardRect();
+  toast.className='compliment-toast';
+  toast.style.top=(b.top+14)+'px';
+  toast.textContent=msg;
   document.body.appendChild(toast);
-  toast.addEventListener('animationend', () => toast.remove());
+  // Keep the tail under whoever is talking
+  const mid=walkEl.offsetLeft+walkEl.offsetWidth/2+walkX+b.left-1,w=toast.offsetWidth;
+  const left=Math.max(12,Math.min(innerWidth-12-w,b.right-6-w<12?innerWidth:b.right-6-w,mid-w*.75));
+  toast.style.left=left+'px';
+  const tail=Math.max(20,Math.min(w-20,mid-left));
+  toast.style.setProperty('--tail',tail+'px');
+  toast.style.transformOrigin=tail+'px 0';
+  toast.addEventListener('animationend',()=>toast.remove());
 }
 
-function showCompliment() {
-  // Refill queue when empty, ensuring no immediate repeat across reshuffle
-  if (complimentQueue.length === 0) {
-    const last = complimentQueue._last;
-    complimentQueue = shuffleArray(COMPLIMENTS);
-    if (last && complimentQueue[0] === last && complimentQueue.length > 1) {
-      complimentQueue.push(complimentQueue.shift());
-    }
-  }
-  const msg = complimentQueue.shift();
-  complimentQueue._last = msg;
+// ═══════════════════════════════════════════════════════════════
+//  WHAT HE DOES
+// ═══════════════════════════════════════════════════════════════
+const walkEl=document.getElementById('ken-walk');
+const SQ='scale(1.18,.76)',UP='scale(.9,1.14)';
+const MOVES={
+  hop:    [430,['none',SQ,'translateY(-20px) '+UP,'none',SQ,'none']],
+  bigHop: [620,['none',SQ,'translateY(-38px) '+UP,'translateY(-40px) '+UP,'none',SQ,'none']],
+  twirl:  [600,['none',SQ,'translateY(-22px) scale(0,1.1)','translateY(-26px) scale(-1,1.1)','translateY(-20px) scale(0,1.1)','scale(1.1,.85)','none']],
+  backflip:[720,['rotate(0)',SQ+' rotate(0)','translateY(-34px) rotate(-150deg)','translateY(-30px) rotate(-290deg)','scale(1.18,.78) rotate(-360deg)','rotate(-360deg)']],
+  frontflip:[720,['rotate(0)',SQ+' rotate(0)','translateY(-34px) rotate(150deg)','translateY(-30px) rotate(290deg)','scale(1.18,.78) rotate(360deg)','rotate(360deg)']],
+  shimmy: [560,['none','translateX(-7px) rotate(-12deg)','translateX(7px) rotate(12deg)','translateX(-7px) rotate(-12deg)','translateX(7px) rotate(12deg)','none']],
+  doubleHop:[720,['none',SQ,'translate(-9px,-17px) rotate(-10deg)',SQ,'translate(9px,-22px) rotate(10deg)',SQ,'none']],
+  doubleFlip:[1050,['rotate(0)',SQ+' rotate(0)','translateY(-56px) rotate(240deg)','translateY(-60px) rotate(420deg)','translateY(-26px) rotate(640deg)','scale(1.25,.68) rotate(720deg)','translateY(-9px) rotate(720deg)','rotate(720deg)']],
+  cartwheel:[950,['rotate(0)','translate(-30px,-16px) rotate(-180deg)','translate(-58px,0) rotate(-360deg)','translate(-28px,-24px) rotate(-180deg)','rotate(0)']],
+};
+let lastMove='',kenBusyUntil=0;
+function doMove(names){
+  if(calm)return;
+  const opts=names.filter(n=>n!==lastMove),name=opts[Math.floor(Math.random()*opts.length)]||names[0];
+  lastMove=name;
+  const[ms,frames]=MOVES[name];
+  kenEl.getAnimations().forEach(a=>{if(!(a instanceof CSSAnimation))a.cancel();});
+  const spin=/flip|cart/i.test(name);
+  kenEl.animate(frames.map(transform=>spin?{transform,transformOrigin:'50% 55%'}:{transform}),{duration:ms,easing:'ease-in-out'});
+  kenBusyUntil=performance.now()+ms;
+}
+function hearts(n){
+  if(calm)return;
+  const r=kenEl.getBoundingClientRect();
+  for(let i=0;i<n;i++)shard(r.left+r.width/2,r.top+8,['#FF6B8B','#FF9EC0','#FFD36A'][i%3],150,15,'hearts');
+}
+// Called after every successful drop
+let dropsSinceTalk=0;
+function onPlaced(){
+  lastTouch=performance.now();
+  kenHappyUntil=performance.now()+750;
+  doMove(['hop','bigHop','twirl','backflip','frontflip','shimmy','doubleHop','cartwheel']);
+  const filled=grid.reduce((n,row)=>n+row.filter(Boolean).length,0);
+  if(++dropsSinceTalk>=3&&Math.random()<.5){dropsSinceTalk=0;chat(filled>60?'crowded':'place');}
+}
+function cheer(lines,used){
+  lastTouch=performance.now();dropsSinceTalk=0;
+  kenHappyUntil=performance.now()+1300+lines*300;
+  if(lines>1||used>=6)doMove(['doubleFlip']);else doMove(['bigHop','backflip','frontflip','twirl','cartwheel']);
+  hearts(4+lines*3);
+  kick(logoEl,'wave');
+}
 
-  showToast(msg);
+// He wanders along the bar when nothing is happening, and dozes off if left alone
+let walkX=0,nextStroll=4000,lastTouch=0,walkTimer=null,nextZ=0;
+addEventListener('pointerdown',()=>{lastTouch=performance.now();},true);
+function tickWalk(now){
+  const asleep=kenMood==='sleep';
+  if(asleep&&now>nextZ&&!calm){
+    nextZ=now+1500;
+    const z=document.createElement('span');z.className='zzz';z.textContent='z';walkEl.appendChild(z);
+    z.addEventListener('animationend',()=>z.remove());
+  }
+  if(calm||now<nextStroll||now<kenBusyUntil||asleep||over||dragging||document.querySelector('.overlay.show'))return;
+  nextStroll=now+4500+Math.random()*5500;
+  if(Math.random()<.3){doMove(['shimmy','hop','twirl']);return;}
+  const room=Math.min(96,boardRect().width*.27),to=-Math.random()*room,ms=Math.abs(to-walkX)*26+150;
+  kenEl.classList.add('walking');
+  walkEl.style.transition=`transform ${ms}ms linear`;walkEl.style.transform=`translateX(${to}px)`;
+  walkX=to;clearTimeout(walkTimer);
+  walkTimer=setTimeout(()=>{kenEl.classList.remove('walking');_ken=null;},ms);
 }
 
 function showFloats(pts,earned,mid){
@@ -1650,59 +1834,110 @@ document.getElementById('dark-toggle').addEventListener('change',e=>{
 // ═══════════════════════════════════════════════════════════════
 //  SHOP
 // ═══════════════════════════════════════════════════════════════
-function openShop(){
+const flower=(x,y,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${[0,72,144,216,288].map(a=>`<circle cx="0" cy="-4" r="3.600" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="2.800" fill="#FFD93D"/></g>`;
+const HATS={
+  none:'',
+  santa:'<path d="M9 7Q14-20 42-18q14 1 17 14l-6 3Q50-7 45-6L53 7z" fill="#E5404A"/><rect x="5" y="1" width="52" height="10" rx="5" fill="#fff"/><circle cx="56" cy="-1" r="6" fill="#fff"/>',
+  party:'<path d="M32-24 48 7H16z" fill="#FF6EB4"/><path d="M26-12l14 7M21-2l19 9" stroke="#FFD93D" stroke-width="4"/><circle cx="32" cy="-24" r="5" fill="#00F5D4"/>',
+  bow:'<path d="M44 2 28-8q-4 10 0 19zM44 2 60-8q4 10 0 19z" fill="#FF5C9A"/><circle cx="44" cy="2" r="5" fill="#D93A78"/>',
+  flowers:flower(12,5,'#FF9EC0',1.1)+flower(32,1,'#fff',1.25)+flower(52,5,'#C77DFF',1.1)+flower(22,3,'#FF6B6B',.8)+flower(42,3,'#7FD1FF',.8),
+  beanie:'<path d="M9 8Q9-16 32-16T55 8z" fill="#2FA36B"/><path d="M22-13v18M32-15v20M42-13v18" stroke="#1F7F51" stroke-width="3"/><rect x="5" y="2" width="54" height="10" rx="5" fill="#FFD93D"/><circle cx="32" cy="-18" r="6" fill="#FFD93D"/>',
+  cap:'<path d="M10 8Q10-13 32-13T54 8z" fill="#E5484D"/><path d="M8 4h48q18 0 19 7H8z" fill="#B0333A"/><circle cx="32" cy="-13" r="3" fill="#fff"/>',
+  shades:'<path d="M8 20h48" stroke="#141A24" stroke-width="4"/><path d="M10 18h20v8q0 9-10 9t-10-9zM34 18h20v8q0 9-10 9t-10-9z" fill="#141A24"/><path d="M14 22l6-1M38 22l6-1" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>',
+  phones:'<path d="M6 26V18Q6-10 32-10T58 18v8" fill="none" stroke="#F2F4F8" stroke-width="6"/><rect x="-3" y="18" width="13" height="22" rx="6" fill="#FF6B6B"/><rect x="54" y="18" width="13" height="22" rx="6" fill="#FF6B6B"/>',
+  cowboy:'<path d="M18 4Q17-17 25-17q7 5 14 0 8 0 7 21z" fill="#B87333"/><path d="M-4-2q10 14 36 14T68-2Q62 4 48 4H16Q2 4-4-2z" fill="#94591F"/><path d="M18 0h28v4H18z" fill="#3B2411"/>',
+  wizard:'<path d="M37-36 51 5H13z" fill="#6A4BE0"/><path d="M4 7q28-9 56 0-28 10-56 0z" fill="#4F33BD"/><path d="M30-12l2 5 5 .5-4 3 1 5-4-3-4 3 1-5-4-3 5-.5z" fill="#FFD93D"/><circle cx="38" cy="-20" r="2" fill="#FFD93D"/>',
+  halo:'<ellipse cx="32" cy="-9" rx="20" ry="6" fill="none" stroke="#FFD93D" stroke-width="5"/><ellipse cx="32" cy="-9" rx="20" ry="6" fill="none" stroke="#FFF6C9" stroke-width="1.500"/>',
+  crown:'<path d="M11 8 7-15l13 10L32-20 44-5 57-15 53 8z" fill="#FFC53D"/><path d="M11 3h42v6H11z" fill="#E09A00"/><circle cx="32" cy="-19" r="3.500" fill="#FF5C9A"/><circle cx="7" cy="-15" r="3" fill="#4DD7FF"/><circle cx="57" cy="-15" r="3" fill="#4DD7FF"/>',
+};
+const ITEMS={
+  hat:[['none','No hat',0],['santa','Santa hat',0],['party','Party hat',120],['bow','Big bow',180],['beanie','Beanie',260],['cap','Ball cap',350],['flowers','Flower crown',500],
+    ['shades','Cool shades',750],['phones','Headphones',1000],['cowboy','Cowboy hat',1500],['wizard','Wizard hat',3000],['halo','Halo',6000],['crown','Royal crown',15000]],
+  block:[['classic','Classic',0],['bubble','Bubbles',300],['stud','Toy bricks',600],['heart','Hearts',900],['star','Stars',900],['face','Smileys',1800],['gem','Cut gems',5000]],
+  fx:[['shards','Block bits',0],['bubbles','Soap bubbles',250],['hearts','Hearts',400],['stars','Stardust',600],['petals','Flower petals',900],['fire','Embers',2000]],
+};
+let gear={hat:'none',block:'classic',fx:'shards'},ownedItems=[],seenDeals=0,shopTab='theme',armedItem='';
+function loadGear(){
+  try{const g=JSON.parse(safeStore.getItem('bb_gear')||'{}');gear={...gear,...g.on};ownedItems=g.owned||[];seenDeals=g.seen||0;}catch(_){}
+}
+function saveGear(){safeStore.setItem('bb_gear',JSON.stringify({on:gear,owned:ownedItems,seen:seenDeals}));}
+function hasItem(kind,id,price){return !price||(kind==='theme'?ownedThemes.includes(id):ownedItems.includes(kind+':'+id));}
+function shopList(kind){return kind==='theme'?[...THEMES].sort((a,b)=>a.price-b.price).map(t=>[t.id,t.name,t.price,t]):ITEMS[kind];}
+function affordable(){return['theme','hat','block','fx'].reduce((n,k)=>n+shopList(k).filter(([id,,p])=>!hasItem(k,id,p)&&coins>=p).length,0);}
+function wearHat(){document.getElementById('ken-hat').innerHTML=HATS[gear.hat]||'';}
+
+const SHOP_SUB={theme:'Change the colors of the whole game.',hat:'Dress up your little block buddy.',block:'Change how every block looks.',fx:'Change what bursts out when a line clears.'};
+function previewCanvas(w,h,draw){
+  const cv=document.createElement('canvas');cv.width=w*DPR;cv.height=h*DPR;cv.style.width=w+'px';cv.style.height=h+'px';
+  const x=cv.getContext('2d');x.scale(DPR,DPR);draw(x);return cv;
+}
+function fillPreview(box,kind,id,theme){
+  const t=theme||getTheme();
+  box.style.background=isDark?t.bg:(t.bgLight||'#eee');
+  if(kind==='theme')t.colors.slice(0,4).forEach(c=>box.append(previewCanvas(24,24,x=>drawCell(x,0,0,24,c,1,t))));
+  if(kind==='block')t.colors.slice(0,4).forEach(c=>box.append(previewCanvas(28,28,x=>drawCell(x,0,0,28,c,1,t,id))));
+  if(kind==='hat'){
+    const v=document.querySelector('#ken svg').cloneNode(true);
+    v.querySelectorAll('[id]').forEach(e=>{if(e.id==='ken-hat')e.innerHTML=HATS[id];e.removeAttribute('id');e.removeAttribute('transform');});
+    const d=document.createElement('div');d.className='ken still';d.dataset.mood='idle';d.append(v);box.append(d);box.classList.add('tall');
+  }
+  if(kind==='fx')box.append(previewCanvas(120,56,x=>{
+    [[18,34,15],[40,16,12],[60,36,18],[82,17,13],[103,35,15]].forEach(([px,py,z],i)=>{x.save();x.translate(px,py);x.rotate((i-2)*.35);drawBit(x,id,z,fxColor(id,i,t));x.restore();});}));
+}
+function openShop(tab){
+  if(typeof tab==='string'){shopTab=tab;armedItem='';}
   loadSave();
   document.getElementById('shop-coin-display').innerHTML=`<i class="coin-dot"></i>${coins.toLocaleString()}`;
-  const list=document.getElementById('shop-grid');
-  const scroll=list.scrollTop;
+  document.getElementById('shop-sub').textContent=SHOP_SUB[shopTab];
+  document.querySelectorAll('.shop-tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===shopTab));
+  const list=document.getElementById('shop-grid'),scroll=tab?0:list.scrollTop;
   list.innerHTML='';
   const el=(cls,html='')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d;};
-  [...THEMES].sort((a,b)=>a.price-b.price).forEach(theme=>{
-    const owned=ownedThemes.includes(theme.id);
-    const equipped=equippedTheme===theme.id;
-    const locked=!owned&&coins<theme.price;
+  shopList(shopTab).forEach(([id,label,price,theme])=>{
+    const kind=shopTab,owned=hasItem(kind,id,price),on=(kind==='theme'?equippedTheme:gear[kind])===id;
+    const locked=!owned&&coins<price,armed=armedItem===kind+id;
     const card=document.createElement('button');
-    card.type='button';
-    card.className='theme-card'+(owned?' owned':'')+(equipped?' equipped':'')+(locked?' cant-afford':'');
-    card.disabled=locked;
-
-    const preview=el('theme-preview');
-    preview.style.background=isDark?theme.bg:(theme.bgLight||'#eee');
-    theme.colors.slice(0,4).forEach(c=>{
-      const cv=document.createElement('canvas');
-      cv.width=cv.height=24*DPR;cv.style.width=cv.style.height='24px';
-      const x=cv.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);
-      drawCell(x,0,0,24,c,1,theme);
-      preview.appendChild(cv);
-    });
-    const shine=theme.id==='pinkdiamond'?' shimmer-text-pink':theme.tier==='ultra'?' shimmer-text':'';
-    card.append(preview,el('theme-name'+shine,theme.name));
-    if(equipped)card.append(el('theme-price is-owned','In use'));
+    card.type='button';card.disabled=locked;
+    card.className='theme-card'+(owned?' owned':'')+(on?' equipped':'')+(locked?' cant-afford':'')+(armed?' armed':'');
+    const preview=el('theme-preview');fillPreview(preview,kind,id,theme);
+    const shine=id==='pinkdiamond'?' shimmer-text-pink':theme&&theme.tier==='ultra'?' shimmer-text':'';
+    card.append(preview,el('theme-name'+shine,label));
+    if(on)card.append(el('theme-price is-owned','In use'));
     else if(owned)card.append(el('theme-price is-owned','Tap to use'));
-    else card.append(el('theme-price',`<i class="coin-dot"></i>${theme.price.toLocaleString()}`));
-    if(locked)card.append(el('theme-need',`${(theme.price-coins).toLocaleString()} more to go`));
-
+    else if(armed)card.append(el('theme-price','Tap again to buy'));
+    else card.append(el('theme-price',`<i class="coin-dot"></i>${price.toLocaleString()}`));
+    if(locked)card.append(el('theme-need',`${(price-coins).toLocaleString()} more to go`));
     card.addEventListener('click',()=>{
-      if(equipped||locked)return;
-      if(!owned){coins-=theme.price;ownedThemes.push(theme.id);}
-      equippedTheme=theme.id;saveSave();
-      const t=getTheme();
-      const recolor=()=>t.colors[randInt(0,t.colors.length-1)];
-      pieces.forEach(p=>{if(p)p.color=recolor();});
-      grid.forEach(row=>row.forEach((v,c)=>{if(v)row[c]=recolor();}));
+      if(on||locked)return;
+      if(!owned&&!armed){armedItem=kind+id;openShop();return;}
+      armedItem='';
+      if(!owned){coins-=price;(kind==='theme'?ownedThemes:ownedItems).push(kind==='theme'?id:kind+':'+id);sfxJackpot();}
+      else sfxSelect();
+      if(kind==='theme'){
+        equippedTheme=id;
+        const c=getTheme().colors,any=()=>c[randInt(0,c.length-1)];
+        pieces.forEach(p=>{if(p)p.color=any();});
+        grid.forEach(row=>row.forEach((v,i)=>{if(v)row[i]=any();}));
+      }else gear[kind]=id;
+      saveSave();saveGear();skySprites=null;fpCanvas.dataset.key='';
+      if(kind==='hat'&&id!=='none')newOutfit=true;
       renderPieceTray();updateUI();openShop();
     });
     list.appendChild(card);
   });
+  seenDeals=affordable();saveGear();
   document.getElementById('shop-overlay').classList.add('show');
   list.scrollTop=scroll;
 }
+let newOutfit=false;
+document.querySelectorAll('.shop-tab').forEach(b=>b.addEventListener('click',()=>openShop(b.dataset.tab)));
 
 document.getElementById('shop-btn').addEventListener('click',()=>{
-  getAudioCtx(); startMusic(); openShop();
+  getAudioCtx(); startMusic(); openShop('theme');
 });
 document.getElementById('shop-close').addEventListener('click',()=>{
   document.getElementById('shop-overlay').classList.remove('show');updateUI();
+  if(newOutfit){newOutfit=false;setTimeout(()=>{kenHappyUntil=performance.now()+1500;doMove(['twirl']);hearts(6);say('outfit');},250);}
 });
 
 // ═══════════════════════════════════════════════════════════════
