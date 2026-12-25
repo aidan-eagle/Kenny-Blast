@@ -24,7 +24,7 @@
   --bsize:min(460px,calc(100vw - 32px));
 }
 @supports (height:100dvh){
-  :root{--bsize:min(460px,calc(100vw - 32px),max(260px,calc(100dvh - 320px)));}
+  :root{--bsize:min(460px,calc(100vw - 32px),max(260px,calc(100dvh - 350px)));}
 }
 body.light{
   --bg:#E9ECF2; --surface:#FFFFFF; --surface2:#F0F2F7;
@@ -73,13 +73,6 @@ body{
 .hud-meta{display:flex;align-items:center;gap:10px;margin-top:8px;}
 .best-line{font-size:.85rem;font-weight:600;color:var(--text2);}
 .best-line b{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums;}
-.combo{
-  display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;
-  border:1px solid var(--line2);color:var(--text2);font-weight:800;font-size:.8rem;
-  transition:background .2s,color .2s,border-color .2s,transform .2s;
-}
-.combo svg{width:12px;height:12px;fill:currentColor;}
-.combo.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:scale(1.07);}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums;}
 .chip-coin{color:var(--coin-text);}
 .coin-dot{display:inline-block;flex:none;width:.95em;height:.95em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFEBAE,#FFC53D 55%,#E09A00);box-shadow:inset 0 0 0 .12em rgba(150,92,0,.5);vertical-align:-.1em;}
@@ -231,6 +224,46 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 .theme-card{font:inherit;color:inherit;display:block;width:100%;}
 .theme-price.is-owned{color:var(--text2);}
+
+/* Combo clock */
+.combo{display:flex;align-items:center;gap:10px;height:30px;}
+.combo-num{min-width:44px;font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em;color:var(--text2);transform-origin:left center;transition:font-size .2s;font-variant-numeric:tabular-nums;}
+.combo-track{position:relative;flex:1;height:22px;border-radius:11px;background:var(--surface);border:1px solid var(--line);overflow:hidden;}
+.combo-fill{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;}
+.combo-hint{position:absolute;inset:0;display:grid;place-items:center;font-size:.75rem;font-weight:600;color:var(--text2);}
+.combo.active .combo-num{font-size:1.75rem;color:var(--text);}
+.combo.active .combo-hint{opacity:0;}
+.combo.low .combo-fill{background:var(--bad);}
+.combo.low .combo-track{animation:lowPulse .5s ease-in-out infinite alternate;}
+@keyframes lowPulse{from{box-shadow:0 0 0 0 transparent;}to{box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 40%,transparent);}}
+.combo.bump .combo-num{animation:bump .4s cubic-bezier(.2,1.6,.4,1);}
+.chip.bump{animation:bump .4s cubic-bezier(.2,1.6,.4,1);}
+@keyframes bump{0%{transform:scale(1);}35%{transform:scale(1.35);}100%{transform:scale(1);}}
+.chip.bump{transform-origin:right center;}
+.combo.lost{animation:lost .35s ease;}
+@keyframes lost{0%,100%{transform:none;}25%{transform:translateX(-6px);}60%{transform:translateX(5px);}}
+
+/* Effects */
+.app{will-change:transform;position:relative;z-index:41;}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none;}
+.heat{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 10px var(--accent);}
+.callout{
+  position:fixed;left:0;right:0;z-index:70;text-align:center;pointer-events:none;white-space:nowrap;
+  font-family:var(--font-display);font-weight:800;line-height:1;letter-spacing:-.04em;color:#fff;
+  -webkit-text-stroke:.18em #141A24;paint-order:stroke fill;animation:callout 1.05s cubic-bezier(.2,1.3,.4,1) forwards;
+}
+@keyframes callout{0%{opacity:0;transform:scale(2.2) rotate(-7deg);}22%{opacity:1;transform:scale(1) rotate(-3deg);}72%{opacity:1;transform:scale(1.05) rotate(-3deg);}100%{opacity:0;transform:scale(1.15) translateY(-26px) rotate(-3deg);}}
+.score-float{translate:-50% 0;white-space:nowrap;animation-fill-mode:both;}
+.piece-slot canvas{transition:transform .15s,opacity .2s;}
+.piece-slot.selected canvas{opacity:.25;}
+.piece-slot.nofit canvas{opacity:.3;}
+.piece-slot.deal canvas{animation:deal .42s cubic-bezier(.2,1.5,.4,1) both;}
+.piece-slot.deal:nth-child(2) canvas{animation-delay:.06s;}
+.piece-slot.deal:nth-child(3) canvas{animation-delay:.12s;}
+@keyframes deal{from{transform:translateY(26px) scale(.4);opacity:0;}}
+@media (max-height:620px){.combo{height:24px;}.combo-track{height:16px;}.combo-hint{font-size:.66rem;}.combo.active .combo-num{font-size:1.35rem;}}
+@media (prefers-reduced-motion:reduce){.callout{animation:toastFade 1.05s forwards;}.piece-slot.deal canvas,.combo.low .combo-track,.combo.lost{animation:none;}}
+@keyframes toastFade{0%,100%{opacity:0;}20%,75%{opacity:1;}}
 </style>
 </head>
 <body class="dark">
@@ -260,14 +293,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <span class="hud-score" id="score-display">0</span>
       <div class="hud-meta">
         <span class="best-line">Best <b id="best-display">0</b></span>
-        <span class="combo" id="combo-box" title="Combo multiplier">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2z"/></svg>
-          <span id="combo-display">x1</span>
-        </span>
       </div>
     </div>
-    <div class="chip chip-coin" aria-label="Coins"><i class="coin-dot"></i><span id="coin-display">0</span></div>
+    <div class="chip chip-coin" id="coin-chip" aria-label="Coins"><i class="coin-dot"></i><span id="coin-display">0</span></div>
   </section>
+
+  <div class="combo" id="combo-box">
+    <span class="combo-num" id="combo-display">x1</span>
+    <span class="combo-track"><span class="combo-fill" id="combo-fill"></span><span class="combo-hint">Clear a line to start a combo</span></span>
+  </div>
 
   <div id="board-container">
     <canvas id="board" width="400" height="400" aria-label="Game board"></canvas>
@@ -282,7 +316,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <!-- Piece being dragged -->
 <div id="floating-piece"><canvas id="fp-canvas"></canvas></div>
 
+<div class="heat" id="heat"></div>
 <div class="particles" id="particles"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <!-- Game over -->
 <div class="overlay" id="gameover-overlay">
@@ -306,6 +342,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <div><div class="setting-label">Dark mode</div><div class="setting-sub">Switch between dark and light</div></div>
       <label class="toggle">
         <input type="checkbox" id="dark-toggle" checked>
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Screen shake</div><div class="setting-sub">Shake when blocks land and clear</div></div>
+      <label class="toggle">
+        <input type="checkbox" id="shake-toggle" checked>
         <div class="toggle-track"></div>
         <div class="toggle-thumb"></div>
       </label>
@@ -384,7 +428,8 @@ function getAudioCtx() {
     musicGain = audioCtx.createGain(); musicGain.gain.value = musicVol * 0.18;
     sfxGain   = audioCtx.createGain(); sfxGain.gain.value   = sfxVol  * 0.6;
     musicGain.connect(audioCtx.destination);
-    sfxGain.connect(audioCtx.destination);
+    const squash=audioCtx.createDynamicsCompressor(); // keeps big combos from distorting
+    sfxGain.connect(squash);squash.connect(audioCtx.destination);
   }
   return audioCtx;
 }
@@ -403,19 +448,29 @@ function playTone(freq, type, dur, vol=1, delay=0, dest=null) {
   osc.stop(ac.currentTime + delay + dur + 0.05);
 }
 
-function sfxPlace() {
-  playTone(220, 'sine',   0.08, 0.5);
-  playTone(330, 'triangle', 0.06, 0.3, 0.03);
+function thump(from,to,dur,vol){
+  const ac=getAudioCtx(),t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.02);
 }
-function sfxClear(n) {
-  const notes = [523, 659, 784, 1047];
-  notes.slice(0, Math.min(n + 1, 4)).forEach((f, i) => playTone(f, 'sine', 0.22, 0.5, i * 0.06));
+function sfxPlace(n) {
+  thump(210-n*8,70,.13,.8);
+  playTone(520,'triangle',.05,.18);
 }
-function sfxCombo(level) {
-  const base = 330 + level * 80;
-  playTone(base, 'sine', 0.15, 0.4);
-  playTone(base * 1.25, 'sine', 0.15, 0.35, 0.08);
-  playTone(base * 1.5,  'sine', 0.2,  0.4,  0.16);
+// Each step of the combo starts higher up the scale
+const SCALE=[0,2,4,7,9,12,14,16,19,21,24];
+function sfxClear(lines,comboLevel) {
+  const base=392*Math.pow(2,SCALE[Math.min(comboLevel-1,SCALE.length-1)]/12);
+  [1,1.25,1.5,2,2.5,3].slice(0,3+Math.min(3,lines)).forEach((k,i)=>{
+    playTone(base*k,'triangle',.28,.42,i*.055);
+    playTone(base*k*2,'sine',.16,.14,i*.055);
+  });
+  thump(170+lines*20,38,.34,1);
+  sfxWheelSpin();
+}
+function sfxComboLost() {
+  playTone(330,'triangle',.16,.25);playTone(247,'triangle',.24,.25,.11);
 }
 function sfxCoin() {
   playTone(880, 'sine', 0.1, 0.3);
@@ -487,7 +542,7 @@ function playMusicStep() {
   mosc.start(ac.currentTime+0.1); mosc.stop(ac.currentTime+0.8);
 
   musicSeqIdx++;
-  musicSeqTimer = setTimeout(playMusicStep, 900);
+  musicSeqTimer = setTimeout(playMusicStep, Math.max(520, 900 - (combo||1) * 28)); // speeds up with the combo
 }
 
 // ── VOLUME CONTROL ──
@@ -605,6 +660,7 @@ let mouseX=0,mouseY=0;
 let snapPulseT=0; // for pulsing highlight
 let animFrameId=null;
 let lastSnapCell=null;
+let shakeOn=true;
 
 const boardCanvas=document.getElementById('board');
 const ctx=boardCanvas.getContext('2d');
@@ -612,11 +668,16 @@ const BOARD_PX=COLS*CELL;                         // logical drawing size (400)
 const DPR=Math.min(window.devicePixelRatio||1,2); // render sharper on retina screens
 boardCanvas.width=BOARD_PX*DPR; boardCanvas.height=BOARD_PX*DPR;
 // On-screen rectangle of the drawing area (inside the border), in client pixels
+// Measured once with any shake removed, then reused until the layout changes
+let _board=null;
 function boardRect(){
+  if(_board)return _board;
+  const app=document.querySelector('.app'),t=app.style.transform;app.style.transform='';
   const r=boardCanvas.getBoundingClientRect();
-  const left=r.left+boardCanvas.clientLeft, top=r.top+boardCanvas.clientTop;
-  const w=boardCanvas.clientWidth, h=boardCanvas.clientHeight;
-  return {left,top,width:w,height:h,right:left+w,bottom:top+h};
+  const left=r.left+boardCanvas.clientLeft,top=r.top+boardCanvas.clientTop;
+  const w=boardCanvas.clientWidth,h=boardCanvas.clientHeight;
+  app.style.transform=t;
+  return _board={left,top,width:w,height:h,right:left+w,bottom:top+h};
 }
 const particlesEl=document.getElementById('particles');
 const floatingPieceEl=document.getElementById('floating-piece');
@@ -634,6 +695,9 @@ function loadSave(){
   document.getElementById('music-vol').value=musicVol*100;
   document.getElementById('sfx-vol').value=sfxVol*100;
   document.getElementById('dark-toggle').checked=isDark;
+  const sh=safeStore.getItem('bb_shake');
+  shakeOn=sh===null?!calm:sh==='true';
+  document.getElementById('shake-toggle').checked=shakeOn;
   syncSliders();
   applyAccent();
   applyDarkMode();
@@ -644,6 +708,7 @@ function saveSave(){
   safeStore.setItem('bb_owned',JSON.stringify(ownedThemes));
   safeStore.setItem('bb_theme',equippedTheme);
   safeStore.setItem('bb_dark',isDark);
+  safeStore.setItem('bb_shake',shakeOn);
   safeStore.setItem('bb_mvol',musicVol);
   safeStore.setItem('bb_svol',sfxVol);
 }
@@ -677,35 +742,100 @@ function applyDarkMode(){
 function init(){
   loadSave();
   grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
-  score=0;combo=1;sessionCoins=0;
+  score=0;shownScore=0;combo=1;comboLeft=0;sessionCoins=0;round=0;
+  over=false;overAt=0;pops.clear();ghosts=[];fxParts=[];fxRings=[];fxBeams=[];trauma=0;
+  clearTimeout(overTimer);
   pieces=[null,null,null];selectedPiece=null;snapCell=null;lastSnapCell=null;
   floatingPieceEl.classList.remove('active');
+  document.querySelectorAll('.callout').forEach(e=>e.remove());
   updateUI();
   document.getElementById('gameover-overlay').classList.remove('show');
   document.getElementById('wheel-overlay').classList.remove('show');
+  _board=null;
   generatePieces();
-  if (!animFrameId) renderLoop();
+  if(!animFrameId)renderLoop();
 }
 
 function updateUI(){
-  document.getElementById('score-display').textContent=score.toLocaleString();
   document.getElementById('best-display').textContent=best.toLocaleString();
   document.getElementById('coin-display').textContent=coins.toLocaleString();
   document.getElementById('combo-display').textContent=`x${combo}`;
   document.getElementById('combo-box').classList.toggle('active',combo>1);
 }
+// Restart a CSS animation on an element
+function kick(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
 
 // ═══════════════════════════════════════════════════════════════
-//  GAME LOGIC
+//  PIECE DEALING
+//  Each tray is built by playing it out on a copy of the board, so when it is dealt
+//  there is always an order that fits all three. Early on it leans towards pieces that
+//  finish lines; that help fades and the pieces get bigger as the game goes on.
 // ═══════════════════════════════════════════════════════════════
-function generatePieces(){
-  const t=getTheme();
-  for(let i=0;i<3;i++){
-    if(pieces[i]===null)
-      pieces[i]={shape:SHAPES[randInt(0,SHAPES.length-1)],color:t.colors[randInt(0,t.colors.length-1)]};
+const SHAPE_INFO=SHAPES.map(s=>{
+  const cells=[];s.forEach((row,r)=>row.forEach((v,c)=>{if(v)cells.push([r,c]);}));
+  return{shape:s,cells,n:cells.length,h:s.length,w:s[0].length};
+});
+const SIZE_WEIGHT={1:.2,2:.55,3:1,4:1.1,5:.9,6:.95,9:.8};
+
+function bestSpot(g,info){
+  const rowN=Array(ROWS).fill(0),colN=Array(COLS).fill(0);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(g[r][c]){rowN[r]++;colN[c]++;}
+  let best=null;
+  for(let r=0;r<=ROWS-info.h;r++)for(let c=0;c<=COLS-info.w;c++){
+    if(info.cells.some(([y,x])=>g[r+y][c+x]))continue;
+    const addR={},addC={};let touch=0;
+    for(const[y,x]of info.cells){
+      const rr=r+y,cc=c+x;
+      addR[rr]=(addR[rr]||0)+1;addC[cc]=(addC[cc]||0)+1;
+      if(rr===0||g[rr-1][cc])touch++;
+      if(rr===ROWS-1||g[rr+1][cc])touch++;
+      if(cc===0||g[rr][cc-1])touch++;
+      if(cc===COLS-1||g[rr][cc+1])touch++;
+    }
+    let lines=0;
+    for(const k in addR)if(rowN[k]+addR[k]===COLS)lines++;
+    for(const k in addC)if(colN[k]+addC[k]===ROWS)lines++;
+    const value=lines*20+touch+Math.random()*.5;
+    if(!best||value>best.value)best={r,c,lines,value};
   }
+  return best;
+}
+function playOut(g,info,spot){
+  for(const[y,x]of info.cells)g[spot.r+y][spot.c+x]=1;
+  if(!spot.lines)return;
+  const rows=g.map(row=>row.every(Boolean)),cols=g[0].map((_,c)=>g.every(row=>row[c]));
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(rows[r]||cols[c])g[r][c]=0;
+}
+function dealShapes(board,roundNo){
+  const g=board.map(row=>row.map(v=>v?1:0));
+  const ramp=Math.min(1,roundNo/45);      // 0 at the start, 1 after 45 trays
+  const help=1-.65*ramp;
+  const out=[];
+  for(let k=0;k<3;k++){
+    const fill=g.flat().filter(Boolean).length/(ROWS*COLS);
+    const options=[];let total=0;
+    for(const info of SHAPE_INFO){
+      const spot=bestSpot(g,info);if(!spot)continue;
+      let w=SIZE_WEIGHT[info.n];
+      if(info.n>=5)w*=(1+.6*ramp)*(1-fill*help);
+      if(info.n<=2)w*=1+2*fill*help;
+      w*=1+3.5*help*spot.lines;
+      if(out.includes(info))w*=.2;
+      total+=w;options.push({info,spot,w});
+    }
+    if(!options.length){out.push(SHAPE_INFO[0]);continue;}
+    let pick=Math.random()*total,o=options[options.length-1];
+    for(const x of options){pick-=x.w;if(pick<=0){o=x;break;}}
+    out.push(o.info);playOut(g,o.info,o.spot);
+  }
+  return shuffleArray(out).map(i=>i.shape);
+}
+
+function generatePieces(){
+  const t=getTheme(),colors=shuffleArray(t.colors);
+  dealShapes(grid,round++).forEach((shape,i)=>{pieces[i]={shape,color:colors[i]};});
   renderPieceTray();
-  if(!pieces.some(p=>p&&canPlaceAnywhere(p.shape)))setTimeout(gameOver,400);
+  document.querySelectorAll('.piece-slot').forEach(s=>kick(s,'deal'));
 }
 function canPlaceAnywhere(shape){
   for(let r=0;r<=ROWS-shape.length;r++)
@@ -719,106 +849,293 @@ function canPlace(shape,row,col){
       if(shape[r][c]){const gr=row+r,gc=col+c;if(gr<0||gr>=ROWS||gc<0||gc>=COLS||grid[gr][gc]!==null)return false;}
   return true;
 }
-function placePiece(shape,color,row,col){
-  for(let r=0;r<shape.length;r++)
-    for(let c=0;c<shape[r].length;c++)
-      if(shape[r][c])grid[row+r][col+c]=color;
+
+// ═══════════════════════════════════════════════════════════════
+//  PLACING, CLEARING, COMBO
+// ═══════════════════════════════════════════════════════════════
+const COMBO_MS=12000; // every clear refills the clock; the multiplier has no cap
+let comboLeft=0,round=0,over=false,overAt=0,overTimer=null,shownScore=0;
+
+function addScore(n){score+=n;if(score>best)best=score;}
+
+function placeAt(p,row,col){
+  const cells=[];
+  p.shape.forEach((line,r)=>line.forEach((v,c)=>{if(v)cells.push([row+r,col+c]);}));
+  const now=performance.now();
+  cells.forEach(([r,c])=>{grid[r][c]=p.color;pops.set(r*COLS+c,now);});
+  addScore(cells.length);
+  const mid=cells.reduce((a,[r,c])=>[a[0]+r/cells.length,a[1]+c/cells.length],[0,0]);
+  if(!clearLines(mid)){
+    sfxPlace(cells.length);
+    placeDust(cells,p.color.fill);
+    addTrauma(.16+cells.length*.022);
+    buzz(8);
+  }
+  updateUI();
 }
 
-function clearLines(){
-  const toClear=new Set();
-  for(let r=0;r<ROWS;r++)if(grid[r].every(c=>c!==null))for(let c=0;c<COLS;c++)toClear.add(`${r},${c}`);
-  for(let c=0;c<COLS;c++)if(grid.every(row=>row[c]!==null))for(let r=0;r<ROWS;r++)toClear.add(`${r},${c}`);
+function clearLines(mid){
+  const idx=[...Array(ROWS).keys()];
+  const rows=idx.filter(r=>grid[r].every(v=>v!==null));
+  const cols=idx.filter(c=>grid.every(row=>row[c]!==null));
+  const lines=rows.length+cols.length;
+  if(!lines)return false;
 
-  if(toClear.size>0){
-    const cells=[...toClear].map(k=>{const[r,c]=k.split(',').map(Number);return{r,c};});
-    // Count distinct lines
-    const rows=new Set(cells.map(c=>c.r));
-    const cols2=new Set(cells.map(c=>c.c));
-    const linesN=rows.size+cols2.size;
-    sfxClear(linesN);
-    if(combo>1)sfxCombo(combo);
-    animateClear(cells,()=>{
-      for(const{r,c}of cells)grid[r][c]=null;
-      const pts=toClear.size*10*combo;
-      const earned=Math.ceil(toClear.size*combo);
-      score+=pts;coins+=earned;sessionCoins+=earned;
-      combo++;
-      if(score>best)best=score;
-      saveSave();
-      spawnParticles(cells);
-      showFloats(pts,earned);
-      showCompliment();
-      updateUI();checkAllUsed();
-    });
-    return true;
-  } else {
-    combo=1;updateUI();return false;
+  const now=performance.now(),cells=[];
+  for(const r of idx)for(const c of idx)if(rows.includes(r)||cols.includes(c)){
+    cells.push([r,c]);
+    ghosts.push({r,c,color:grid[r][c],at:now+Math.hypot(r-mid[0],c-mid[1])*26,burst:false});
   }
+  for(const[r,c]of cells){grid[r][c]=null;pops.delete(r*COLS+c);}
+
+  const used=combo;
+  const pts=cells.length*10*lines*used,earned=cells.length*used;
+  addScore(pts);coins+=earned;sessionCoins+=earned;
+  combo+=lines;comboLeft=COMBO_MS;
+
+  const swept=grid.every(row=>row.every(v=>v===null));
+  if(swept){const b=1000*used;addScore(b);coins+=100;sessionCoins+=100;}
+  saveSave();
+
+  sfxClear(lines,used);
+  lineFx(rows,cols,mid,lines,used);
+  addTrauma(Math.min(1,.42+lines*.14+Math.min(.25,used*.015)));
+  buzz([20,30,20+lines*15]);
+  showFloats(pts,earned,mid);
+  showCompliment();
+  const milestone=[50,40,30,25,20,15,10,5].find(m=>used<m&&combo>=m);
+  if(swept)callout('Clean sweep!',3);
+  else if(lines>1)callout(['','','Double!','Triple!','Quad!'][lines]||'Unreal!',lines);
+  else if(milestone)callout(`x${milestone} combo!`,2);
+  if(swept||lines>2)launchConfetti();
+  kick(document.getElementById('combo-box'),'bump');
+  kick(document.getElementById('coin-chip'),'bump');
+  return true;
 }
 
 function checkAllUsed(){
+  if(over)return;
   if(pieces.every(p=>p===null))generatePieces();
-  if(!pieces.some(p=>p&&canPlaceAnywhere(p.shape)))setTimeout(gameOver,400);
+  if(!pieces.some(p=>p&&canPlaceAnywhere(p.shape)))gameOver();
+}
+
+function tickCombo(dt){
+  if(combo>1&&!over&&!document.querySelector('.overlay.show')){
+    comboLeft-=dt;
+    if(comboLeft<=0){
+      const lost=combo;combo=1;comboLeft=0;updateUI();
+      if(lost>=3)sfxComboLost();
+      kick(document.getElementById('combo-box'),'lost');
+    }
+  }
+  const frac=combo>1?Math.max(0,comboLeft/COMBO_MS):0;
+  const box=document.getElementById('combo-box');
+  document.getElementById('combo-fill').style.transform=`scaleX(${frac})`;
+  box.classList.toggle('low',frac>0&&frac<.3);
+  heatEl.style.opacity=frac?Math.min(1,(combo-1)/14)*(.35+.65*frac):0;
 }
 
 function gameOver(){
-  sfxGameOver();
+  if(over)return;
+  over=true;overAt=performance.now();
+  saveSave();sfxGameOver();addTrauma(.5);
+  floatingPieceEl.classList.remove('active');
+  dragging=false;selectedPiece=null;snapCell=null;renderPieceTray();
   document.getElementById('final-score').textContent=score.toLocaleString();
   document.getElementById('final-coins').textContent=`+${sessionCoins.toLocaleString()}`;
-  document.getElementById('gameover-overlay').classList.add('show');
-  floatingPieceEl.classList.remove('active');
-  selectedPiece=null;
+  // Let the board fade out before the results come up
+  overTimer=setTimeout(()=>document.getElementById('gameover-overlay').classList.add('show'),1300);
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  SNAP LOGIC — find nearest valid grid position to mouse
+//  SNAP LOGIC — nearest cell, with a pull towards a spot that fits
 // ═══════════════════════════════════════════════════════════════
-function getSnapCell(mx, my) {
-  if (selectedPiece === null) return null;
-  const p = pieces[selectedPiece]; if (!p) return null;
-  const b = boardRect();
-  const k = BOARD_PX / b.width; // screen px -> board px
-  const bx = (mx - b.left) * k, by = (my - b.top) * k;
-  // Center the piece on cursor
-  const col = Math.round(bx / CELL - p.shape[0].length / 2);
-  const row = Math.round(by / CELL - p.shape.length / 2);
-  // Clamp to valid range
-  const clampedRow = Math.max(0, Math.min(ROWS - p.shape.length, row));
-  const clampedCol = Math.max(0, Math.min(COLS - p.shape[0].length, col));
-  return { row: clampedRow, col: clampedCol, valid: canPlace(p.shape, clampedRow, clampedCol) };
+function getSnapCell(mx,my){
+  if(selectedPiece===null)return null;
+  const p=pieces[selectedPiece];if(!p)return null;
+  const b=boardRect(),cell=b.width/COLS;
+  const h=p.shape.length,w=p.shape[0].length;
+  const fr=(my-b.top)/cell-h/2,fc=(mx-b.left)/cell-w/2;
+  const clamp=(v,hi)=>Math.max(0,Math.min(hi,v));
+  const row=clamp(Math.round(fr),ROWS-h),col=clamp(Math.round(fc),COLS-w);
+  if(canPlace(p.shape,row,col))return{row,col,valid:true};
+  let near=null;
+  for(let r=row-1;r<=row+1;r++)for(let c=col-1;c<=col+1;c++){
+    const d=Math.hypot(r-fr,c-fc);
+    if(d<1.1&&(!near||d<near.d)&&canPlace(p.shape,r,c))near={row:r,col:c,valid:true,d};
+  }
+  return near||{row,col,valid:false};
+}
+function overBoard(x,y){
+  const b=boardRect(),m=b.width/COLS*.8;
+  return x>=b.left-m&&x<=b.right+m&&y>=b.top-m&&y<=b.bottom+m;
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  RENDER LOOP (board + floating piece updates every frame)
+//  EFFECTS
 // ═══════════════════════════════════════════════════════════════
-function renderLoop() {
-  snapPulseT += 0.05;
-  drawBoard();
+const appEl=document.querySelector('.app'),heatEl=document.getElementById('heat');
+const fxCanvas=document.getElementById('fx'),fx=fxCanvas.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pops=new Map();                 // cells that were just placed, for the landing bounce
+let ghosts=[],fxParts=[],fxRings=[],fxBeams=[],trauma=0,fxDirty=false;
+
+function sizeFx(){
+  fxCanvas.width=innerWidth*DPR;fxCanvas.height=innerHeight*DPR;_board=null;
+}
+addEventListener('resize',sizeFx);sizeFx();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_board=null;});
+
+function buzz(p){if(shakeOn&&navigator.vibrate)try{navigator.vibrate(p);}catch(_){}}
+function addTrauma(v){if(shakeOn)trauma=Math.min(1,trauma+v);}
+function cellXY(r,c){const b=boardRect(),s=b.width/COLS;return[b.left+(c+.5)*s,b.top+(r+.5)*s,s];}
+function shard(x,y,color,power,size){
+  if(fxParts.length>420)return;
+  const a=Math.random()*Math.PI*2,v=(.3+Math.random()*.7)*power;
+  fxParts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-power*.35,rot:a,vr:(Math.random()-.5)*14,
+    size:size*(.5+Math.random()*.7),color,life:0,max:.5+Math.random()*.5});
+}
+function placeDust(cells,color){
+  if(calm)return;
+  for(const[r,c]of cells){const[x,y,s]=cellXY(r,c);for(let i=0;i<3;i++)shard(x,y+s*.3,color,170,s*.16);}
+}
+function lineFx(rows,cols,mid,lines,used){
+  const b=boardRect(),s=b.width/COLS,[x,y]=cellXY(mid[0],mid[1]);
+  const color=getTheme().colors[3].fill;
+  for(const r of rows)fxBeams.push({x,y:b.top+(r+.5)*s,horiz:true,len:b.width*1.25,th:s,color,life:0});
+  for(const c of cols)fxBeams.push({x:b.left+(c+.5)*s,y,horiz:false,len:b.height*1.25,th:s,color,life:0});
+  const rings=Math.min(3,lines+(used>=8?1:0));
+  for(let i=0;i<rings;i++)fxRings.push({x,y,to:b.width*(.6+.25*i),color:i?color:'#fff',life:-i*.09});
+}
+function drawFx(dt){
+  const busy=fxParts.length||fxRings.length||fxBeams.length;
+  if(!busy&&!fxDirty)return;
+  fx.setTransform(DPR,0,0,DPR,0,0);
+  fx.clearRect(0,0,innerWidth,innerHeight);
+  fxDirty=!!busy;
+  const s=dt/1000;
+  fxBeams=fxBeams.filter(b=>(b.life+=s/.42)<1);
+  for(const b of fxBeams){
+    const e=1-Math.pow(1-b.life,3),len=b.len*Math.min(1,.25+e),th=b.th*(1-b.life)*.95;
+    for(const[k,col,a]of[[1,b.color,.55],[.45,'#fff',.9]]){
+      fx.globalAlpha=(1-b.life)*a;fx.fillStyle=col;
+      const t=th*k;
+      b.horiz?roundRect(fx,b.x-len/2,b.y-t/2,len,t,t/2):roundRect(fx,b.x-t/2,b.y-len/2,t,len,t/2);
+      fx.fill();
+    }
+  }
+  fxRings=fxRings.filter(r=>(r.life+=s/.55)<1);
+  for(const r of fxRings){
+    if(r.life<0)continue;
+    const e=1-Math.pow(1-r.life,3);
+    fx.globalAlpha=(1-r.life)*.7;fx.strokeStyle=r.color;fx.lineWidth=1+9*(1-r.life);
+    fx.beginPath();fx.arc(r.x,r.y,r.to*e,0,Math.PI*2);fx.stroke();
+  }
+  fxParts=fxParts.filter(p=>(p.life+=s)<p.max);
+  for(const p of fxParts){
+    p.vy+=1100*s;p.vx*=1-1.4*s;p.x+=p.vx*s;p.y+=p.vy*s;p.rot+=p.vr*s;
+    const k=1-p.life/p.max,z=p.size*(.4+.6*k);
+    fx.save();fx.globalAlpha=Math.min(1,k*2);fx.translate(p.x,p.y);fx.rotate(p.rot);
+    fx.fillStyle=p.color;fx.fillRect(-z/2,-z/2,z,z);
+    fx.fillStyle='rgba(255,255,255,.35)';fx.fillRect(-z/2,-z/2,z,z*.3);
+    fx.restore();
+  }
+  fx.globalAlpha=1;
+}
+function drawShake(dt,now){
+  if(trauma<=0)return;
+  trauma=Math.max(0,trauma-dt/620);
+  if(!trauma){appEl.style.transform='';return;}
+  const k=trauma*trauma,t=now/1000;
+  const n=(a,b)=>Math.sin(t*a)*.6+Math.sin(t*b+1.7)*.4;
+  appEl.style.transform=`translate(${(n(71,113)*13*k).toFixed(2)}px,${(n(83,127)*13*k).toFixed(2)}px) rotate(${(n(59,97)*1.5*k).toFixed(3)}deg) scale(${(1+.022*k).toFixed(4)})`;
+}
+function callout(text,level){
+  document.querySelectorAll('.callout').forEach(e=>e.remove());
+  const b=boardRect(),el=document.createElement('div');
+  el.className='callout';el.textContent=text;
+  el.style.top=(b.top+b.height*.4)+'px';
+  el.style.fontSize=Math.min(b.width*.19,34+level*8)+'px';
+  document.body.appendChild(el);
+  el.addEventListener('animationend',()=>el.remove());
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════════════════════════
+let lastFrame=0;
+const scoreEl=document.getElementById('score-display');
+function renderLoop(){
+  const now=performance.now();
+  const dt=Math.min(100,now-(lastFrame||now));lastFrame=now; // capped, so the combo clock waits while the app is in the background
+  snapPulseT+=dt*.003;
+  drawShake(dt,now);
   updateFloatingPiece();
-  animFrameId = requestAnimationFrame(renderLoop);
+  drawBoard(now);
+  drawFx(dt);
+  tickCombo(dt);
+  if(shownScore!==score){
+    shownScore=Math.abs(score-shownScore)<1?score:shownScore+(score-shownScore)*Math.min(1,dt/110);
+    if(score-shownScore<1)shownScore=score;
+    scoreEl.textContent=Math.floor(shownScore).toLocaleString();
+  }else if(scoreEl.textContent!==score.toLocaleString())scoreEl.textContent=score.toLocaleString();
+  animFrameId=requestAnimationFrame(renderLoop);
 }
 
 // ═══════════════════════════════════════════════════════════════
 //  DRAWING
 // ═══════════════════════════════════════════════════════════════
-function drawBoard(){
+function drawScaled(r,c,color,scale,alpha,theme){
+  ctx.save();ctx.translate((c+.5)*CELL,(r+.5)*CELL);ctx.scale(scale,scale);
+  drawCell(ctx,-CELL/2,-CELL/2,CELL,color,alpha,theme);ctx.restore();
+}
+function drawBoard(now=performance.now()){
   const theme=getTheme();
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.clearRect(0,0,BOARD_PX,BOARD_PX);
   ctx.fillStyle=isDark?theme.bg:(theme.bgLight||'#e8eaf5');
   ctx.fillRect(0,0,BOARD_PX,BOARD_PX);
 
-  // Empty cells are shallow wells, tinted by the theme
   const base=isDark?'rgba(255,255,255,.035)':'rgba(20,28,45,.045)';
   const tint=isDark?theme.gridLine:(theme.gridLineLight||'rgba(100,100,180,.08)');
+  const dead={fill:isDark?'#4A5261':'#AEB6C4',dark:isDark?'#363D49':'#8D96A6'};
+  const landing=[];
   for(let r=0;r<ROWS;r++)
     for(let c=0;c<COLS;c++){
-      if(grid[r][c]){drawCell(ctx,c*CELL,r*CELL,CELL,grid[r][c],1,theme);continue;}
+      const v=grid[r][c],key=r*COLS+c;
+      if(v&&!pops.has(key)){
+        // On game over the blocks lose their colour from the bottom up
+        const gone=over&&now-overAt>(ROWS-1-r)*75+c*12;
+        drawCell(ctx,c*CELL,r*CELL,CELL,gone?dead:v,1,theme);continue;
+      }
       roundRect(ctx,c*CELL+2,r*CELL+2,CELL-4,CELL-4,8);
       ctx.fillStyle=base;ctx.fill();
       ctx.fillStyle=tint;ctx.fill();
+      if(v)landing.push([r,c,v,key]);
     }
+  // Landing bounce with a brief flash
+  for(const[r,c,v,key]of landing){
+    const t=(now-pops.get(key))/300;
+    if(t>=1)pops.delete(key);
+    const q=Math.max(0,Math.min(1,t));
+    drawScaled(r,c,v,1+Math.cos(q*Math.PI*2.2)*.24*Math.pow(1-q,2),1,theme);
+    if(q<.5){
+      roundRect(ctx,c*CELL+2,r*CELL+2,CELL-4,CELL-4,8);
+      ctx.fillStyle=`rgba(255,255,255,${.55*(1-q*2)})`;ctx.fill();
+    }
+  }
+  // Cleared blocks swell, then burst outwards from where the piece landed
+  ghosts=ghosts.filter(g=>now-g.at<190);
+  for(const g of ghosts){
+    const t=(now-g.at)/190;
+    if(t<0){drawCell(ctx,g.c*CELL,g.r*CELL,CELL,g.color,1,theme);continue;}
+    if(!g.burst){
+      g.burst=true;
+      if(!calm){const[x,y,s]=cellXY(g.r,g.c);for(let i=0;i<7;i++)shard(x,y,g.color.fill,430,s*.32);}
+    }
+    drawScaled(g.r,g.c,g.color,t<.35?1+t*.7:1.25*(1-t),1-t*.6,theme);
+    roundRect(ctx,g.c*CELL+2,g.r*CELL+2,CELL-4,CELL-4,8);
+    ctx.fillStyle=`rgba(255,255,255,${.6*(1-t)})`;ctx.fill();
+  }
 
   const p=selectedPiece!==null?pieces[selectedPiece]:null;
   if(!p||!snapCell)return;
@@ -834,7 +1151,6 @@ function drawBoard(){
     }
     return;
   }
-
   for(const[r,c]of cells)drawCell(ctx,c*CELL,r*CELL,CELL,p.color,.5+.15*pulse,theme);
 
   // Light up every line this drop would clear
@@ -899,21 +1215,23 @@ function updateFloatingPiece(){
   const bR=boardRect();
   const screenCell=bR.width/COLS; // on-screen size of one board cell
   const cs = Math.max(10, Math.floor(Math.min(screenCell, 180 / Math.max(cols, rows))));
-  fpCanvas.width=cols*cs*DPR; fpCanvas.height=rows*cs*DPR;
-  fpCanvas.style.width=cols*cs+'px'; fpCanvas.style.height=rows*cs+'px';
-  fpCtx.setTransform(DPR,0,0,DPR,0,0);
-  
-  for(let r=0;r<rows;r++)
-    for(let c=0;c<cols;c++)
-      if(p.shape[r][c]) drawCell(fpCtx,c*cs,r*cs,cs,p.color,.95,t);
+  const key=[selectedPiece,round,cs,p.color.fill].join();
+  if(fpCanvas.dataset.key!==key){
+    fpCanvas.dataset.key=key;
+    fpCanvas.width=cols*cs*DPR;fpCanvas.height=rows*cs*DPR;
+    fpCanvas.style.width=cols*cs+'px';fpCanvas.style.height=rows*cs+'px';
+    fpCtx.setTransform(DPR,0,0,DPR,0,0);
+    for(let r=0;r<rows;r++)
+      for(let c=0;c<cols;c++)
+        if(p.shape[r][c])drawCell(fpCtx,c*cs,r*cs,cs,p.color,.95,t);
+  }
 
   floatingPieceEl.style.left=mouseX+'px';
   floatingPieceEl.style.top=mouseY+'px';
   floatingPieceEl.classList.add('active');
 
   // Update snap cell
-  const inBoard=mouseX>=bR.left&&mouseX<=bR.right&&mouseY>=bR.top&&mouseY<=bR.bottom;
-  snapCell = inBoard ? getSnapCell(mouseX,mouseY) : null;
+  snapCell=overBoard(mouseX,mouseY)?getSnapCell(mouseX,mouseY):null;
 }
 
 function renderPieceTray(){
@@ -925,10 +1243,11 @@ function renderPieceTray(){
     slot.className='piece-slot';
     if(!p){slot.classList.add('used');pc.width=0;pc.height=0;continue;}
     if(i===selectedPiece)slot.classList.add('selected');
+    if(!canPlaceAnywhere(p.shape))slot.classList.add('nofit');
     const cols=p.shape[0].length, rows=p.shape.length;
     // Scale cell size so the whole piece fits within SLOT_SIZE
     const pad = 2;
-    const cs = Math.min(22, Math.floor((SLOT_SIZE - pad * 2) / Math.max(cols, rows)));
+    const cs = Math.min(22, Math.floor((Math.min(SLOT_SIZE, slot.clientWidth - 10) - pad * 2) / Math.max(cols, rows)));
     const tw=cols*cs+pad*2, th=rows*cs+pad*2;
     pc.width=tw*DPR; pc.height=th*DPR; pc.style.width=tw+'px'; pc.style.height=th+'px';
     const pctx=pc.getContext('2d');
@@ -955,31 +1274,22 @@ function setPointerPos(e){
 }
 
 function tryPlace(x,y){
-  if(selectedPiece===null)return false;
-  const p=pieces[selectedPiece]; if(!p)return false;
-  const b=boardRect();
-  if(x<b.left||x>b.right||y<b.top||y>b.bottom)return false;
+  if(over||selectedPiece===null||!overBoard(x,y))return false;
+  const p=pieces[selectedPiece];if(!p)return false;
   const sc=getSnapCell(x,y);
   if(!sc||!sc.valid)return false;
-
-  sfxPlace();
-  placePiece(p.shape,p.color,sc.row,sc.col);
-  sfxCoin();
-  pieces[selectedPiece]=null;
-  selectedPiece=null;
-  snapCell=null;
+  pieces[selectedPiece]=null;selectedPiece=null;snapCell=null;
   floatingPieceEl.classList.remove('active');
+  placeAt(p,sc.row,sc.col);
   renderPieceTray();
-
-  const cleared=clearLines();
-  if(!cleared){combo=1;updateUI();checkAllUsed();}
+  checkAllUsed();
   return true;
 }
 
 for(let i=0;i<3;i++){
   const slot=document.getElementById(`slot-${i}`);
   slot.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'||!pieces[i])return;
+    if(e.pointerType==='mouse'||over||!pieces[i])return;
     e.preventDefault();
     try{slot.setPointerCapture(e.pointerId);}catch(_){}
     dragging=true; dragPointer=e.pointerId;
@@ -987,7 +1297,7 @@ for(let i=0;i<3;i++){
     setPointerPos(e); sfxSelect(); renderPieceTray();
   });
   slot.addEventListener('click',()=>{
-    if(lastPointerType!=='mouse'||!pieces[i])return;
+    if(lastPointerType!=='mouse'||over||!pieces[i])return;
     if(selectedPiece===i){selectedPiece=null;floatingPieceEl.classList.remove('active');}
     else{selectedPiece=i;sfxSelect();}
     snapCell=null;
@@ -1017,53 +1327,6 @@ boardCanvas.addEventListener('click',e=>{
   if(lastPointerType!=='mouse')return; // touch places on release
   tryPlace(e.clientX,e.clientY);
 });
-
-// ═══════════════════════════════════════════════════════════════
-//  ANIMATIONS
-// ═══════════════════════════════════════════════════════════════
-function animateClear(cells,cb){
-  let frame=0;const total=20;
-  const t2=getTheme();
-  function loop(){
-    // Redraw without those cells (temporarily null them)
-    const saved=cells.map(({r,c})=>grid[r][c]);
-    for(const{r,c}of cells)grid[r][c]=null;
-    drawBoard();
-    for(let i=0;i<cells.length;i++)grid[cells[i].r][cells[i].c]=saved[i];
-
-    const t=frame/total;
-    for(const{r,c}of cells){
-      const x=c*CELL,y=r*CELL;
-      // Flash
-      ctx.globalAlpha=Math.max(0,1-t*1.3);
-      const fc=ctx.createRadialGradient(x+CELL/2,y+CELL/2,1,x+CELL/2,y+CELL/2,CELL*.8);
-      fc.addColorStop(0,'rgba(255,255,255,0.9)');fc.addColorStop(1,'rgba(255,255,255,0)');
-      roundRect(ctx,x+1,y+1,CELL-2,CELL-2,6);ctx.fillStyle=fc;ctx.fill();
-      ctx.globalAlpha=1;
-      // Scale-out
-      if(saved[cells.findIndex(c2=>c2.r===r&&c2.c===c)]){
-        ctx.save();ctx.translate(x+CELL/2,y+CELL/2);ctx.scale(1-t*.7,1-t*.7);
-        drawCell(ctx,-CELL/2,-CELL/2,CELL,saved[cells.findIndex(c2=>c2.r===r&&c2.c===c)],1-t,t2);
-        ctx.restore();
-      }
-    }
-    frame++;if(frame<total)requestAnimationFrame(loop);else cb();
-  }loop();
-}
-
-function spawnParticles(cells){
-  const rect=boardRect(); const sk=rect.width/BOARD_PX;
-  for(const{r,c}of cells){
-    for(let i=0;i<2;i++){
-      const p=document.createElement('div');p.className='particle';
-      const x=rect.left+(c*CELL+CELL/2)*sk+randInt(-10,10);
-      const y=rect.top+(r*CELL+CELL/2)*sk+randInt(-10,10);
-      const size=randInt(5,10);const pcol=getTheme().colors[randInt(0,7)].fill;
-      p.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:3px;background:${pcol};animation-duration:${.55+Math.random()*.45}s;animation-delay:${Math.random()*.15}s`;
-      particlesEl.appendChild(p);p.addEventListener('animationend',()=>p.remove());
-    }
-  }
-}
 
 // ═══════════════════════════════════════════════════════════════
 //  COMPLIMENTS
@@ -1122,15 +1385,16 @@ function showCompliment() {
   showToast(msg);
 }
 
-function showFloats(pts,earned){
-  const rect=boardCanvas.getBoundingClientRect();
-  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
-  const e1=document.createElement('div');e1.className='score-float score-float-pts';
-  e1.textContent=`+${pts.toLocaleString()}`;e1.style.cssText=`left:${cx-30}px;top:${cy}px`;
-  document.body.appendChild(e1);e1.addEventListener('animationend',()=>e1.remove());
-  const e2=document.createElement('div');e2.className='score-float coin-float';
-  e2.innerHTML=`<i class="coin-dot"></i>+${earned.toLocaleString()}`;e2.style.cssText=`left:${cx-35}px;top:${cy+26}px;animation-delay:.12s`;
-  document.body.appendChild(e2);e2.addEventListener('animationend',()=>e2.remove());
+function showFloats(pts,earned,mid){
+  const b=boardRect(),[x,y]=cellXY(mid[0],mid[1]);
+  const left=Math.max(b.left+60,Math.min(b.right-60,x));
+  const add=(cls,html,dy,delay)=>{
+    const e=document.createElement('div');e.className='score-float '+cls;e.innerHTML=html;
+    e.style.cssText=`left:${left}px;top:${Math.max(b.top+70,y)+dy}px;animation-delay:${delay}s`;
+    document.body.appendChild(e);e.addEventListener('animationend',()=>e.remove());
+  };
+  add('score-float-pts',`+${pts.toLocaleString()}`,-14,0);
+  add('coin-float',`<i class="coin-dot"></i>+${earned.toLocaleString()}`,20,.1);
 }
 
 function launchConfetti(){
@@ -1148,6 +1412,10 @@ function launchConfetti(){
 // ═══════════════════════════════════════════════════════════════
 //  DARK MODE TOGGLE
 // ═══════════════════════════════════════════════════════════════
+document.getElementById('shake-toggle').addEventListener('change',e=>{
+  shakeOn=e.target.checked;saveSave();
+  if(shakeOn)addTrauma(.6);else{trauma=0;appEl.style.transform='';}
+});
 document.getElementById('dark-toggle').addEventListener('change',e=>{
   isDark=e.target.checked;
   applyDarkMode();
